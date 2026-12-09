@@ -3,6 +3,10 @@
 Code, data and paper for **"Sub-Agents Cost More, Playbooks Change Behaviour: A Controlled
 Pilot on a Production Coding Agent"** (Juan Piaggio, 2026).
 
+📄 **[Read the paper (PDF)](paper/main.pdf)** · [LinkedIn summary slides](paper/linkedin/carousel.pdf)
+
+![Sub-agent compute overhead by task](paper/figures/fig_overhead.png)
+
 We compare two ways of structuring an AI coding agent on a real Java codebase (Apache
 Commons Lang 3.18.0), in a 2×2 factorial design on GitHub Copilot CLI with the model,
 tools, prompt and limits held fixed:
@@ -39,7 +43,7 @@ and 200-turn limits, all trials run on 9 December 2026.
 ## Repository layout
 
 ```
-paper/                 LaTeX source (main.tex, refs.bib)
+paper/                 main.pdf, LaTeX source, figures/, linkedin/ (summary slides)
 data/
   report/              trials.csv (one row per trial), summary tables, effects, figures
   trials/<trial_id>/   per-trial data (see below)
@@ -64,6 +68,7 @@ every `mvn`/`git`/`java` call (`commands.jsonl`) and per-run test results.
 pip install -r requirements.txt numpy
 python3 analysis/analyze.py data          # rewrites data/report/
 python3 analysis/cost_ratios.py data/report/trials.csv
+python3 analysis/fig_overhead.py data/report/trials.csv paper/figures/fig_overhead.pdf paper/figures/fig_overhead.png
 ```
 
 To run new trials, see [docs/HARNESS.md](docs/HARNESS.md).

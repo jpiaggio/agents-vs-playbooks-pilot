@@ -7,11 +7,13 @@
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{xcolor}
-\usepackage{hyperref}
+\usepackage[colorlinks,allcolors=blue!45!black]{hyperref}
 \usepackage[numbers]{natbib}
 
+\emergencystretch=1.5em
 \newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\Sz}{\textsc{S0}}
 \newcommand{\So}{\textsc{S1}}
@@ -88,7 +90,8 @@ files installed in the workspace in Copilot's native locations (\texttt{AGENTS.m
 \texttt{.github/skills}, \texttt{.github/agents}). In \Mz{} and \Mo{} the session starts as
 the orchestrator, which can delegate to an explorer, implementer, tester and reviewer.
 The playbooks (bug fix, feature, refactor, test writing, code review) describe how to work in the
-repository and were frozen before the campaign. \TODO{who wrote them; were they blind to the tasks?}
+repository. They were committed before the campaign started and are published with the code,
+so readers can judge how closely they match the tasks.
 
 \begin{table}[t]
 \centering
@@ -118,7 +121,7 @@ to rewrite; JaCoCo line $\ge$95\%, branch $\ge$90\%, and $\ge$85\% of seven hidd
 killed). Every oracle rejects the unmodified base and accepts a reference solution.
 
 \paragraph{Harness and controls.} All trials use GitHub Copilot CLI 1.0.121 with model
-\texttt{claude-sonnet-5.5} at high reasoning effort, the same prompt per task, and a
+\texttt{claude-\allowbreak sonnet-\allowbreak 5.5} at high reasoning effort, the same prompt per task, and a
 20-minute, 200-turn limit (hitting a limit counts as failure). Each trial runs in a fresh
 container whose only network route is a logging egress proxy that allows the model and
 GitHub authentication hosts. After the agent exits, grading runs in a separate container
@@ -172,7 +175,8 @@ Condition & AI units & Input tok. & Output tok. & Wall (s) & Tool calls & Test r
 \caption{Contrasts as ratios, with 95\% bootstrap intervals over tasks. With four tasks the
 intervals are wide.}
 \label{tab:ratios}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lllll}
 \toprule
 Contrast & AI units & Input tokens & Wall clock & Test runs \\
@@ -194,7 +198,15 @@ $1.2\times$ AI units for a single agent, and no detectable change for a multi-ag
 A single agent with playbooks cost less than half as much as an orchestrated team without them
 ($\Mz/\So = 2.12\times$) and succeeded just as often.
 
-\paragraph{Overhead grows with the task.} The sub-agent overhead (AI units, \Mz{} vs.\ \Sz)
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig_overhead.pdf}
+\caption{Sub-agent compute overhead by task: mean Copilot AI units per trial for a single agent
+(\Sz) and an orchestrator with sub-agents (\Mz), both without playbooks. All trials succeeded.}
+\label{fig:overhead}
+\end{figure}
+
+\paragraph{Overhead grows with the task.} Figure~\ref{fig:overhead} shows the sub-agent overhead (AI units, \Mz{} vs.\ \Sz)
 was $1.3\times$ on the one-line bug fix (6.0 vs.\ 4.7), $2.6\times$ on the refactoring,
 $3.4\times$ on test generation and $3.8\times$ on the feature. Where there was little to
 delegate, delegation cost little; where the orchestrator split the work into several
