@@ -1,0 +1,25 @@
+{
+  "trial_id": "copilot__S1__refactor-abbreviator__r1",
+  "harness": "copilot",
+  "adapter": "copilot_cli",
+  "model": "claude-sonnet-5.5",
+  "effort": "high",
+  "condition": "S1",
+  "architecture": "single",
+  "playbooks": true,
+  "description": "Single agent + AGENTS.md + playbooks (skills)",
+  "task": "refactor-abbreviator",
+  "scenario": "refactor",
+  "difficulty": "medium",
+  "rep": 1,
+  "prompt_sha256": "9d45499cb8bbc9e1564526e6fb5a7c65ef5b8631718f902698f6802f65d55bc2",
+  "workspace": {
+    "base_commit": "5b59487808d0b86a94ad7a1ebd4c200e09b7be09",
+    "start": "1259903b4613964e623c1a8d14f7da67eb42dc67"
+  },
+  "image": "agentbench/java-agents:latest",
+  "started_at": 1796842458.298985,
+  "agent_exit": 0,
+  "container_wall_s": 85.51,
+  "contamination_flags": []
+}

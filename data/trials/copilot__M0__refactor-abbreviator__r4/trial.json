@@ -1,0 +1,25 @@
+{
+  "trial_id": "copilot__M0__refactor-abbreviator__r4",
+  "harness": "copilot",
+  "adapter": "copilot_cli",
+  "model": "claude-sonnet-5.5",
+  "effort": "high",
+  "condition": "M0",
+  "architecture": "multi",
+  "playbooks": false,
+  "description": "Orchestrator + specialised sub-agents",
+  "task": "refactor-abbreviator",
+  "scenario": "refactor",
+  "difficulty": "medium",
+  "rep": 4,
+  "prompt_sha256": "9d45499cb8bbc9e1564526e6fb5a7c65ef5b8631718f902698f6802f65d55bc2",
+  "workspace": {
+    "base_commit": "5b59487808d0b86a94ad7a1ebd4c200e09b7be09",
+    "start": "7a94346cec9184ba0f6e02f2969fd496ac7cc6a6"
+  },
+  "image": "agentbench/java-agents:latest",
+  "started_at": 1796842185.7045279,
+  "agent_exit": 0,
+  "container_wall_s": 161.71,
+  "contamination_flags": []
+}

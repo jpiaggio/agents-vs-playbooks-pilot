@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/apache/commons/lang3/CharSetUtils.java b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+index 6fb0631..ab874bb 100644
+--- a/src/main/java/org/apache/commons/lang3/CharSetUtils.java
++++ b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+@@ -128,7 +128,7 @@ public static String delete(final String str, final String... set) {
+         if (StringUtils.isEmpty(str) || deepEmpty(set)) {
+             return str;
+         }
+-        return modify(str, set, false);
++        return modify(str, set, true);
+     }
+ 
+     /**

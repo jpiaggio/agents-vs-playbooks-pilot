@@ -1,0 +1,10 @@
+id: refactor-abbreviator
+scenario: refactor
+difficulty: medium
+description: Behaviour-preserving extraction of the abbreviate* family from the 9k-line StringUtils into a package-private class; structural check + regression tests.
+prompt: prompt.md
+oracle:
+  restore_from_base: [src/test]
+  fail_to_pass: []
+  pass_to_pass: [StringUtilsAbbreviateTest, StringUtilsTest, StringUtilsSubstringTest, StringUtilsTrimStripTest, StringUtilsEmptyBlankTest]
+  script: hidden/check_structure.py

@@ -1,0 +1,242 @@
+% Agents vs. Playbooks -- short paper (workshop length, ~4 pages + references)
+% Generic article class for drafting. Swap in the workshop's style file before submission
+% (most NeurIPS/ICML/ICLR agent workshops use the main conference template, anonymised).
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[numbers]{natbib}
+
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\Sz}{\textsc{S0}}
+\newcommand{\So}{\textsc{S1}}
+\newcommand{\Mz}{\textsc{M0}}
+\newcommand{\Mo}{\textsc{M1}}
+
+\title{Sub-Agents Cost More, Playbooks Change Behaviour:\\
+A Controlled Pilot on a Production Coding Agent}
+\author{Juan Piaggio\\\texttt{jpiaggio@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{abstract}
+Two common ways to improve an AI coding agent are to split the work across an orchestrator
+and specialised sub-agents, or to give one agent written repository guidance: an
+\texttt{AGENTS.md} file and task-specific playbooks (``skills''). We compare them in a
+$2\times2$ factorial pilot (architecture $\times$ guidance) on GitHub Copilot CLI, holding the
+model, tools, prompt and limits fixed. Each of 64 trials works on a real 100k-line Java
+codebase (Apache Commons Lang) on one of four tasks: a bug fix, a feature, a refactoring and
+test generation, graded by hidden oracles. All 64 trials succeeded, so neither intervention
+improved success on these tasks. Their costs differed. The multi-agent configuration used
+$2.6\times$ the compute of a single agent (95\% CI $1.6$--$3.6$) and took $2.2\times$ as
+long, and its overhead grew with task size, from $1.3\times$ on a one-line fix to
+$3.8\times$ on a feature. Playbooks added little cost but changed process: agents with
+playbooks ran the test suite about twice as often. We release the harness, tasks, condition
+files and per-trial telemetry.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+
+Builders of LLM agents are debating whether to orchestrate several agents
+\citep{anthropic2025multiagent,wu2023autogen,hong2023metagpt} or to invest in the context
+of a single agent \citep{cognition2025dontbuild,zhang2025ace}. Coding agents now support
+both: they can load sub-agent definitions and repository playbooks from files in the
+repository. Practitioners therefore have to choose, but published comparisons tend to
+confound architecture with model, compute or tooling, use research prototypes rather than
+production tools, and report accuracy without cost.
+
+We run a controlled comparison inside one production harness. A $2\times2$ design crosses
+\emph{architecture} (single agent vs.\ orchestrator with four sub-agents) with
+\emph{guidance} (none vs.\ \texttt{AGENTS.md} plus five playbooks). Everything else is held
+fixed. We ask whether each factor changes task success (RQ1, RQ2), whether they interact
+(RQ3), and what each costs in compute, time and process (RQ4).
+
+\paragraph{Contributions.}
+(1)~A controlled, telemetry-rich pilot on a production coding agent showing that, on tasks a
+single agent already solves, sub-agents cost 2--3$\times$ more with no gain, and that the
+overhead scales with task size. (2)~Evidence that playbooks act mainly on process
+(testing) rather than cost. (3)~An open benchmark harness with containerised trials,
+egress control, hidden oracles and per-trial process telemetry.
+
+% ---------------------------------------------------------------------------
+\section{Related Work}
+
+Multi-agent frameworks such as AutoGen \citep{wu2023autogen}, MetaGPT \citep{hong2023metagpt},
+CAMEL \citep{li2023camel} and ChatDev \citep{qian2024chatdev} split tasks across role-playing
+agents; \citet{anthropic2025multiagent} report gains from parallel sub-agents in research tasks
+at a large token cost. \citet{cemri2025why} catalogue how multi-agent systems fail, and
+\citet{cognition2025dontbuild} argue for a single agent with carefully managed context.
+\citet{zhang2025ace} treat contexts as evolving playbooks. Software-engineering
+benchmarks \citep{jimenez2024swebench,yang2024sweagent,zan2025multiswebench} compare models
+and scaffolds; we instead fix the model and harness and vary only how the agent is organised
+and what guidance it receives.
+
+% ---------------------------------------------------------------------------
+\section{Method}
+
+\paragraph{Conditions.} Table~\ref{tab:conditions} lists the four conditions. Each is a set of
+files installed in the workspace in Copilot's native locations (\texttt{AGENTS.md},
+\texttt{.github/skills}, \texttt{.github/agents}). In \Mz{} and \Mo{} the session starts as
+the orchestrator, which can delegate to an explorer, implementer, tester and reviewer.
+The playbooks (bug fix, feature, refactor, test writing, code review) describe how to work in the
+repository and were frozen before the campaign. \TODO{who wrote them; were they blind to the tasks?}
+
+\begin{table}[t]
+\centering
+\caption{Conditions of the $2\times2$ design.}
+\label{tab:conditions}
+\small
+\begin{tabular}{llll}
+\toprule
+Condition & Architecture & Guidance & Files installed \\
+\midrule
+\Sz{} & single & none & none (control) \\
+\So{} & single & playbooks & \texttt{AGENTS.md}, 5 skills \\
+\Mz{} & multi  & none & orchestrator + 4 sub-agents \\
+\Mo{} & multi  & playbooks & both \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tasks.} The target is Apache Commons Lang 3.18.0 (commit \texttt{5b59487}),
+about 100k lines of Java with a fast, deterministic Maven/JUnit~5 build, given to the agent
+as a snapshot without git history. The pilot uses one task per scenario:
+\emph{bugfix-abbreviate-middle} (seeded off-by-one; oracle: restored existing tests),
+\emph{feature-range-span} (new API from a written spec; hidden behavioural tests),
+\emph{refactor-abbreviator} (extract a class from a 9k-line file; structural check plus
+regression suites, tests unchanged) and \emph{testgen-charsetutils} (a deleted test class
+to rewrite; JaCoCo line $\ge$95\%, branch $\ge$90\%, and $\ge$85\% of seven hidden mutants
+killed). Every oracle rejects the unmodified base and accepts a reference solution.
+
+\paragraph{Harness and controls.} All trials use GitHub Copilot CLI 1.0.121 with model
+\texttt{claude-sonnet-5.5} at high reasoning effort, the same prompt per task, and a
+20-minute, 200-turn limit (hitting a limit counts as failure). Each trial runs in a fresh
+container whose only network route is a logging egress proxy that allows the model and
+GitHub authentication hosts. After the agent exits, grading runs in a separate container
+without network: protected tests are restored, hidden tests copied in and the oracle run.
+Trial order was shuffled with a fixed seed; all 64 trials ran on 9~December 2026 over
+3.3~hours. We ran 4 repetitions per cell (16 trials per condition).
+
+\paragraph{Measures and analysis.} The primary outcome is \emph{resolved} (every oracle
+check passes). Cost is measured in Copilot AI units, the session's cumulative compute
+charge; premium requests are billed per prompt and equal 1 for nearly every trial, so they
+cannot separate conditions. We also record input tokens (including cached), output tokens,
+wall-clock time, tool calls, sub-agent calls and test runs, from the CLI event stream,
+OpenTelemetry spans and command shims. Contrasts are reported as ratios: the geometric mean
+over tasks of each task's ratio of cell means, with a 95\% bootstrap interval over tasks
+(5{,}000 resamples).
+
+% ---------------------------------------------------------------------------
+\section{Results}
+
+\paragraph{Manipulation checks.} Every multi-agent trial delegated (32/32; median three
+sub-agent calls; 84 in total: 27 reviewer, 21 explorer, 20 tester, 16 implementer). Every
+playbook trial invoked the matching skill (32/32) and no other trial did. No trial timed
+out, edited a protected file, raised a contamination flag or used the \texttt{web\_fetch} tool.
+
+\paragraph{RQ1--RQ3: success.} All 64 trials were resolved (16/16 per cell; Wilson 95\%
+interval 0.81--1.00). On test generation every trial reached 100\% line and $\ge$97.9\%
+branch coverage and killed all seven mutants. Because the outcome never varies, the success
+contrasts are zero and an interaction cannot be estimated: these tasks are within reach of a
+single agent with no guidance.
+
+\begin{table}[t]
+\centering
+\caption{Cell means, 16 trials per cell. Since every trial succeeded, cost per resolved task
+equals cost per trial.}
+\label{tab:cost}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Condition & AI units & Input tok. & Output tok. & Wall (s) & Tool calls & Test runs \\
+\midrule
+\Sz & 11.2 & 211k & 4.4k & 71 & 9.0 & 1.7 \\
+\So & 12.9 & 272k & 5.0k & 88 & 10.8 & 2.9 \\
+\Mz & 33.5 & 401k & 15.8k & 162 & 33.4 & 3.1 \\
+\Mo & 32.7 & 470k & 15.6k & 178 & 30.1 & 3.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Contrasts as ratios, with 95\% bootstrap intervals over tasks. With four tasks the
+intervals are wide.}
+\label{tab:ratios}
+\small
+\begin{tabular}{lllll}
+\toprule
+Contrast & AI units & Input tokens & Wall clock & Test runs \\
+\midrule
+Playbooks, single (\So/\Sz)     & 1.20 [0.99, 1.50] & 1.32 [1.17, 1.53] & 1.26 [1.05, 1.55] & 1.94 [1.31, 2.87] \\
+Sub-agents, no playbooks (\Mz/\Sz) & 2.55 [1.61, 3.59] & 1.83 [1.56, 2.15] & 2.18 [1.57, 2.89] & 2.11 [1.45, 2.88] \\
+Sub-agents, with playbooks (\Mo/\So) & 2.19 [1.26, 3.75] & 1.64 [1.28, 1.99] & 1.91 [1.14, 3.23] & 1.28 [1.00, 1.61] \\
+Playbooks, multi (\Mo/\Mz)      & 1.03 [0.83, 1.29] & 1.19 [1.13, 1.26] & 1.11 [0.95, 1.25] & 1.18 [1.05, 1.32] \\
+Sub-agents vs.\ playbooks (\Mz/\So) & 2.12 [1.03, 3.44] & 1.38 [1.02, 1.68] & 1.72 [0.97, 2.75] & 1.09 [0.96, 1.21] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{RQ4: cost.} Tables~\ref{tab:cost} and~\ref{tab:ratios} show the cost. Sub-agents
+were the expensive factor: without playbooks they used $2.55\times$ the AI units, $1.83\times$
+the input tokens, $3\times$ the output tokens and tool calls, and $2.2\times$ the wall-clock
+time of a single agent. With playbooks the ratios are similar. Playbooks were cheap: about
+$1.2\times$ AI units for a single agent, and no detectable change for a multi-agent team.
+A single agent with playbooks cost less than half as much as an orchestrated team without them
+($\Mz/\So = 2.12\times$) and succeeded just as often.
+
+\paragraph{Overhead grows with the task.} The sub-agent overhead (AI units, \Mz{} vs.\ \Sz)
+was $1.3\times$ on the one-line bug fix (6.0 vs.\ 4.7), $2.6\times$ on the refactoring,
+$3.4\times$ on test generation and $3.8\times$ on the feature. Where there was little to
+delegate, delegation cost little; where the orchestrator split the work into several
+hand-offs, cost rose with them. Multi-agent trials also took longer to reach a passing test
+run (median 80--103\,s vs.\ 33--34\,s for single agents). With one task per scenario this
+pattern is descriptive.
+
+\paragraph{Playbooks change process.} Single agents with playbooks ran the tests $1.94\times$
+as often (95\% CI 1.31--2.87), following the playbooks' instruction to test before and after a
+change, and made their first edit later (median 35\,s vs.\ 20\,s). On these tasks the extra
+checking did not change outcomes; whether it prevents failures on harder tasks is open.
+
+% ---------------------------------------------------------------------------
+\section{Discussion and Limitations}
+
+For tasks of this size, a single agent is enough, and orchestration multiplies cost without
+improving results. If structure is wanted, playbooks add it at a fraction of the cost. This
+agrees with the view that multi-agent systems pay off when work can run in parallel and is
+large enough to amortise the hand-offs \citep{anthropic2025multiagent,cognition2025dontbuild}.
+
+The pilot has clear limits. \emph{Ceiling:} with every trial succeeding, it cannot show
+whether either intervention improves success on harder tasks, where the benefits claimed for
+both are expected to appear. \emph{Scale:} four tasks, one per scenario, and four repetitions
+give wide intervals; per-scenario results are descriptive. \emph{Scope:} one repository, one
+language, one model and one harness; results describe Copilot CLI with
+\texttt{claude-sonnet-5.5}. \emph{Measurement:} AI units are Copilot's own accounting and may
+not map linearly to price. \emph{Protocol:} the study protocol named Claude Code as the harness;
+we switched to Copilot CLI for cost before running the campaign, keeping all conditions,
+tasks, oracles and limits unchanged. Natural next steps are harder tasks with root causes
+far from the symptom, code review, a second harness, and more tasks per scenario.
+
+\section{Conclusion}
+On realistic but tractable coding tasks, adding sub-agents to a production coding agent
+raised cost 2--3$\times$ and roughly doubled latency without improving success, while playbooks changed
+how the agent worked at little cost. Teams should treat orchestration as a cost to be
+justified by task size and parallelism, not a default.
+
+\section*{Reproducibility}
+The harness, tasks, condition files, prompts, per-trial data (\texttt{trials.csv}) and
+telemetry are available at \url{https://github.com/jpiaggio/agents-vs-playbooks-pilot}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/apache/commons/lang3/StringUtils.java b/src/main/java/org/apache/commons/lang3/StringUtils.java
+index 056656c..aaafcdf 100644
+--- a/src/main/java/org/apache/commons/lang3/StringUtils.java
++++ b/src/main/java/org/apache/commons/lang3/StringUtils.java
+@@ -422,7 +422,7 @@ public static String abbreviateMiddle(final String str, final String middle, fin
+             return str;
+         }
+         final int targetSting = length - middle.length();
+-        final int startOffset = targetSting / 2 + targetSting % 2;
++        final int startOffset = targetSting / 2;
+         final int endOffset = str.length() - targetSting / 2;
+         return str.substring(0, startOffset) + middle + str.substring(endOffset);
+     }

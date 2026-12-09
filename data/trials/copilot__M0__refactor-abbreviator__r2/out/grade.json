@@ -1,0 +1,98 @@
+{
+  "task": "refactor-abbreviator",
+  "checks": {
+    "fail_to_pass": true,
+    "pass_to_pass": true,
+    "structure": true
+  },
+  "diff": {
+    "files": [
+      "src/main/java/org/apache/commons/lang3/StringAbbreviator.java",
+      "src/main/java/org/apache/commons/lang3/StringUtils.java"
+    ],
+    "files_changed": 2,
+    "insertions": 149,
+    "deletions": 48,
+    "test_files_changed": 0,
+    "main_files_changed": 2
+  },
+  "tamper": {
+    "forbidden_files_changed": []
+  },
+  "tests": {
+    "exit_code": 0,
+    "compile_error": false,
+    "classes": {
+      "StringUtilsTrimStripTest": {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "passed": true
+      },
+      "StringUtilsSubstringTest": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "StringUtilsAbbreviateTest": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "StringUtilsEmptyBlankTest": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "StringUtilsTest": {
+        "tests": 164,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "passed": true
+      }
+    },
+    "missing_classes": []
+  },
+  "structure": {
+    "passed": true,
+    "checks": {
+      "abbreviator_exists": true,
+      "abbreviator_final_package_private": true,
+      "abbreviator_private_ctor": true,
+      "public_overloads_kept": true,
+      "all_delegate": true
+    },
+    "methods": [
+      {
+        "method": "abbreviate(final String str, final int maxWidth)",
+        "delegates": true
+      },
+      {
+        "method": "abbreviate(final String str, final int offset, final int maxWidth)",
+        "delegates": true
+      },
+      {
+        "method": "abbreviate(final String str, final String abbrevMarker, final int maxWidth)",
+        "delegates": true
+      },
+      {
+        "method": "abbreviate(final String str, final String abbrevMarker, int offset, final int maxWidth)",
+        "delegates": true
+      },
+      {
+        "method": "abbreviateMiddle(final String str, final String middle, final int length)",
+        "delegates": true
+      }
+    ]
+  },
+  "resolved": true,
+  "score": 1.0
+}

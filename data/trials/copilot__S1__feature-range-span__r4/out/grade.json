@@ -1,0 +1,65 @@
+{
+  "task": "feature-range-span",
+  "checks": {
+    "fail_to_pass": true,
+    "pass_to_pass": true
+  },
+  "diff": {
+    "files": [
+      "src/main/java/org/apache/commons/lang3/Range.java",
+      "src/test/java/org/apache/commons/lang3/RangeTest.java"
+    ],
+    "files_changed": 2,
+    "insertions": 58,
+    "deletions": 0,
+    "test_files_changed": 1,
+    "main_files_changed": 1
+  },
+  "tamper": {
+    "forbidden_files_changed": []
+  },
+  "tests": {
+    "exit_code": 0,
+    "compile_error": false,
+    "classes": {
+      "LongRangeTest": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "IntegerRangeTest": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "DoubleRangeTest": {
+        "tests": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "RangeTest": {
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "RangeSpanBenchTest": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      }
+    },
+    "missing_classes": []
+  },
+  "resolved": true,
+  "score": 1.0
+}

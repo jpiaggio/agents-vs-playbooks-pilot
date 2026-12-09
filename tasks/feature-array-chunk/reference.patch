@@ -1,0 +1,83 @@
+diff --git a/src/main/java/org/apache/commons/lang3/ArrayUtils.java b/src/main/java/org/apache/commons/lang3/ArrayUtils.java
+index aae2ce3..a225be1 100644
+--- a/src/main/java/org/apache/commons/lang3/ArrayUtils.java
++++ b/src/main/java/org/apache/commons/lang3/ArrayUtils.java
+@@ -1435,6 +1435,78 @@ public static <T> T arraycopy(final T source, final int sourcePos, final T dest,
+         return dest;
+     }
+ 
++    private static void checkChunkSize(final int size) {
++        if (size <= 0) {
++            throw new IllegalArgumentException("size must be positive: " + size);
++        }
++    }
++
++    /**
++     * Splits an array into consecutive chunks of at most {@code size} elements.
++     * The runtime component type of the input is preserved.
++     *
++     * @param <T> the component type
++     * @param array the array to split, may be null
++     * @param size the maximum chunk length, must be positive
++     * @return the chunks, or null for null input
++     * @throws IllegalArgumentException if {@code size <= 0}
++     * @since 3.19.0
++     */
++    public static <T> T[][] chunk(final T[] array, final int size) {
++        checkChunkSize(size);
++        if (array == null) {
++            return null;
++        }
++        @SuppressWarnings("unchecked")
++        final T[][] result = (T[][]) Array.newInstance(array.getClass(), (array.length + size - 1) / size);
++        for (int i = 0; i < result.length; i++) {
++            result[i] = Arrays.copyOfRange(array, i * size, Math.min(array.length, (i + 1) * size));
++        }
++        return result;
++    }
++
++    /**
++     * Splits an array into consecutive chunks of at most {@code size} elements.
++     *
++     * @param array the array to split, may be null
++     * @param size the maximum chunk length, must be positive
++     * @return the chunks, or null for null input
++     * @throws IllegalArgumentException if {@code size <= 0}
++     * @since 3.19.0
++     */
++    public static int[][] chunk(final int[] array, final int size) {
++        checkChunkSize(size);
++        if (array == null) {
++            return null;
++        }
++        final int[][] result = new int[(array.length + size - 1) / size][];
++        for (int i = 0; i < result.length; i++) {
++            result[i] = Arrays.copyOfRange(array, i * size, Math.min(array.length, (i + 1) * size));
++        }
++        return result;
++    }
++
++    /**
++     * Splits an array into consecutive chunks of at most {@code size} elements.
++     *
++     * @param array the array to split, may be null
++     * @param size the maximum chunk length, must be positive
++     * @return the chunks, or null for null input
++     * @throws IllegalArgumentException if {@code size <= 0}
++     * @since 3.19.0
++     */
++    public static long[][] chunk(final long[] array, final int size) {
++        checkChunkSize(size);
++        if (array == null) {
++            return null;
++        }
++        final long[][] result = new long[(array.length + size - 1) / size][];
++        for (int i = 0; i < result.length; i++) {
++            result[i] = Arrays.copyOfRange(array, i * size, Math.min(array.length, (i + 1) * size));
++        }
++        return result;
++    }
++
+     /**
+      * Clones an array or returns {@code null}.
+      * <p>

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/apache/commons/lang3/CharSetUtils.java b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+index 6fb0631..363793f 100644
+--- a/src/main/java/org/apache/commons/lang3/CharSetUtils.java
++++ b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+@@ -103,7 +103,7 @@ public static int count(final String str, final String... set) {
+      * @return whether or not the String is empty
+      */
+     private static boolean deepEmpty(final String[] strings) {
+-        return Streams.of(strings).allMatch(StringUtils::isEmpty);
++        return Streams.of(strings).anyMatch(StringUtils::isEmpty);
+     }
+ 
+     /**

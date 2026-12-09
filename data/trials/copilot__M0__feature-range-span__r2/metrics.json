@@ -1,0 +1,234 @@
+{
+  "trial_id": "copilot__M0__feature-range-span__r2",
+  "wall_s": 161.22,
+  "agent_exit": 0,
+  "timed_out": false,
+  "transcript": {
+    "source": "copilot-jsonl",
+    "event_types": {
+      "session.start": 1,
+      "session.indexed_search": 2,
+      "subagent.selected": 5,
+      "session.info": 1,
+      "session.mcp_servers_loaded": 1,
+      "session.tools_updated": 1,
+      "instruction.update": 2,
+      "user.message": 5,
+      "assistant.turn_start": 29,
+      "model.call_start": 29,
+      "assistant.reasoning_delta": 271,
+      "assistant.message_start": 6,
+      "assistant.message_delta": 1043,
+      "assistant.tool_call_delta": 2343,
+      "model.call_finished": 29,
+      "assistant.message": 29,
+      "assistant.reasoning": 11,
+      "tool.execution_start": 43,
+      "model.call_final_result": 29,
+      "session.background_tasks_changed": 146,
+      "subagent.started": 4,
+      "subagent.configured": 4,
+      "tool.execution_complete": 43,
+      "assistant.turn_end": 29,
+      "subagent.completed": 4,
+      "tool.shell_output": 24,
+      "session.usage_checkpoint": 1,
+      "assistant.idle": 1,
+      "result": 1
+    },
+    "tokens": {
+      "output_tokens": 17271,
+      "premium_requests": 1.0
+    },
+    "ai_units": 41.05636,
+    "tool_calls": 43,
+    "tool_calls_by_name": {
+      "task": 4,
+      "glob": 3,
+      "grep": 9,
+      "view": 14,
+      "bash": 9,
+      "edit": 4
+    },
+    "subagent_invocations": 4,
+    "subagents": {
+      "explorer": 1,
+      "implementer": 1,
+      "tester": 1,
+      "reviewer": 1
+    },
+    "time_to_first_edit_s": 54.99685192108154
+  },
+  "otel": {
+    "spans": 131,
+    "log_records": 0,
+    "operations": {
+      "session.mcp_startup_wait": 1,
+      "execute_tool": 43,
+      "chat": 29,
+      "invoke_agent": 5,
+      "session.timing.model_resolution": 2,
+      "session.timing.content_exclusion_policy_resolution": 1,
+      "session.timing.content_exclusion_preparation": 1,
+      "session.timing.custom_agent_loading": 1,
+      "session.timing.skills_loading": 1,
+      "session.timing.mcp_bridge_reconciliation": 1,
+      "session.timing.mcp_initialization": 1,
+      "session.timing.github_mcp_authentication": 1,
+      "session.timing.mcp_snapshot_publication": 1,
+      "session.timing.security_review_opt_in": 1,
+      "session.timing.lsp_initialization": 1,
+      "session.timing.mcp_projection_load": 2,
+      "session.timing.mcp_projection_normalize": 2,
+      "session.timing.prompt_environment": 1,
+      "session.timing.mcp_catalog": 1,
+      "session.timing.system_message_inputs": 1,
+      "session.timing.skills_custom_agents": 1,
+      "session.timing.turn_preparation": 1,
+      "session.timing.context_assembly": 1,
+      "session.timing.turn_setup": 1,
+      "session.timing.user_message_prompt_hooks": 1,
+      "session.timing.user_message_preamble_context": 1,
+      "session.timing.user_message_preamble_producers": 1,
+      "session.timing.user_message_attachment_gate": 1,
+      "session.timing.user_message_attachment_preparation": 1,
+      "session.timing.user_message_preamble_assembly": 1,
+      "session.timing.user_prompt_transformed": 1,
+      "session.timing.user_message_event_emission": 1,
+      "session.timing.user_message_emission": 1,
+      "session.timing.pre_request_capability_pruning": 1,
+      "session.timing.pre_request_compaction": 1,
+      "session.timing.pre_request_jit_instruction": 1,
+      "session.timing.pre_request_response_limits": 1,
+      "session.timing.pre_request_truncation": 1,
+      "session.timing.pre_request_immediate_prompts": 1,
+      "session.timing.pre_request_image_processing": 1,
+      "session.timing.pre_request_finalization": 1,
+      "session.timing.attempt_pre_request": 1,
+      "session.timing.attempt_cache_control": 1,
+      "session.timing.attempt_message_assembly": 1,
+      "session.timing.attempt_incremental_input": 1,
+      "session.timing.attempt_request_capture": 1,
+      "session.timing.prompt_cache_prefix_capture": 1,
+      "session.timing.model_request_preparation": 1,
+      "session.timing.model_physical_dispatch_to_completion": 1,
+      "session.timing.model_http_to_response_headers": 1,
+      "session.timing.model_http_response_headers_to_first_token": 1,
+      "session.timing.model_http_response_headers_to_first_output": 1,
+      "session.timing.output_forwarding": 1,
+      "session.first_turn": 1
+    },
+    "tokens": {
+      "input_tokens": 443276,
+      "output_tokens": 17271,
+      "cache_read_tokens": 362626,
+      "cache_write_tokens": 80582
+    },
+    "cost_usd": null,
+    "tool_calls_by_name": {
+      "grep": 9,
+      "glob": 3,
+      "view": 14,
+      "task": 4,
+      "bash": 9,
+      "edit": 4
+    },
+    "subagents": {
+      "explorer": 1,
+      "implementer": 1,
+      "tester": 1,
+      "reviewer": 1,
+      "orchestrator": 1
+    }
+  },
+  "commands": {
+    "mvn_invocations": 4,
+    "test_runs": 2,
+    "failed_test_runs": 0,
+    "build_time_s": 31.18,
+    "git_invocations": 175,
+    "full_suite_runs": 0,
+    "time_to_first_green_test_s": 112.87
+  },
+  "resources": {
+    "samples": 26,
+    "cpu_pct_mean": 66.6,
+    "cpu_pct_max": 333.54,
+    "mem_mb_max": 826.9
+  },
+  "hooks": {
+    "events": 0
+  },
+  "tests": {
+    "runs": 3,
+    "build_errors": 1,
+    "runs_with_failures": 0,
+    "first_all_green_s": 112.87,
+    "distinct_failing_tests": 0,
+    "max_tests_in_a_run": 36,
+    "last_run": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "t_s": 142.42
+    },
+    "trajectory": [
+      {
+        "t_s": 62.07,
+        "tests": 0,
+        "fail": 0,
+        "exit": 1
+      },
+      {
+        "t_s": 112.87,
+        "tests": 36,
+        "fail": 0,
+        "exit": 0
+      },
+      {
+        "t_s": 142.42,
+        "tests": 36,
+        "fail": 0,
+        "exit": 0
+      }
+    ]
+  },
+  "egress": {
+    "connections": 17,
+    "denied": 0,
+    "hosts": {
+      "exp.individual.githubcopilot.com": 1,
+      "api.github.com": 2,
+      "api.individual.githubcopilot.com": 6,
+      "telemetry.individual.githubcopilot.com": 8
+    },
+    "denied_hosts": {},
+    "bytes_up": 1199774,
+    "bytes_down": 1542416
+  },
+  "headline": {
+    "input_tokens": 443276,
+    "output_tokens": 17271,
+    "cache_read_tokens": 362626,
+    "cache_write_tokens": 80582,
+    "cost_usd": null,
+    "premium_requests": 1.0,
+    "ai_units": 41.05636,
+    "tool_calls": 43,
+    "subagent_invocations": 4,
+    "time_to_first_edit_s": 54.99685192108154,
+    "time_to_first_green_test_s": 112.87,
+    "test_runs": 2,
+    "build_time_s": 31.18,
+    "tool_failures": null,
+    "compactions": null,
+    "subagent_time_s": null,
+    "snapshots": null,
+    "test_runs_with_failures": 0,
+    "build_errors": 1,
+    "first_all_green_s": 112.87,
+    "egress_denied": 0,
+    "total_input_tokens": 443276
+  }
+}

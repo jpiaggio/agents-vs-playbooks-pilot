@@ -1,0 +1,9 @@
+.work/
+results/
+__pycache__/
+*.pyc
+.env
+.venv/
+.github/modernize/
+.DS_Store
+run.log

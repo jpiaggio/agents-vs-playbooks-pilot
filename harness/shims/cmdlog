@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Vendor-neutral command telemetry. Symlinked as mvn/git/java/javac ahead of the real
+# binaries on PATH; logs one JSON line per invocation to $BENCH_OUT/commands.jsonl,
+# then runs the real tool with identical argv, stdio and exit code.
+# For mvn it also records per-test results of that run (from surefire XML reports written
+# during the call) to $BENCH_OUT/test_results.jsonl: the red -> green trajectory of a trial.
+name="$(basename "$0")"
+real_path="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '^/opt/bench/shims$' | paste -sd: -)"
+real="$(PATH="$real_path" command -v "$name")"
+start=$(date +%s%N)
+PATH="$real_path" "$real" "$@"
+rc=$?
+end=$(date +%s%N)
+if [ -n "${BENCH_OUT:-}" ] && [ -d "$BENCH_OUT" ]; then
+  python3 - "$name" "$rc" "$start" "$end" "$PWD" "${BENCH_PHASE:-agent}" "$@" 2>/dev/null <<'PY'
+import glob, json, os, sys
+import xml.etree.ElementTree as ET
+name, rc, start, end, cwd, phase, *argv = sys.argv[1:]
+out = os.environ["BENCH_OUT"]
+with open(os.path.join(out, "commands.jsonl"), "a") as f:
+    f.write(json.dumps({"ts_ns": int(start), "duration_ms": (int(end) - int(start)) / 1e6, "tool": name,
+                        "argv": argv, "exit_code": int(rc), "cwd": cwd, "phase": phase}) + "\n")
+if name == "mvn":
+    t0 = int(start) / 1e9
+    classes, failed = [], []
+    for x in glob.glob(os.path.join(cwd, "**/target/surefire-reports/TEST-*.xml"), recursive=True):
+        try:
+            if os.path.getmtime(x) < t0:
+                continue                      # stale report from an earlier run
+            r = ET.parse(x).getroot()
+        except (OSError, ET.ParseError):
+            continue
+        c = {k: int(r.get(k, 0)) for k in ("tests", "failures", "errors", "skipped")}
+        c["class"] = r.get("name")
+        c["time_s"] = float(r.get("time", 0) or 0)
+        classes.append(c)
+        for tc in r.iter("testcase"):
+            for kind in ("failure", "error"):
+                if tc.find(kind) is not None and len(failed) < 300:
+                    failed.append({"test": f"{tc.get('classname')}#{tc.get('name')}", "kind": kind})
+    if classes or int(rc) != 0:
+        tot = {k: sum(c[k] for c in classes) for k in ("tests", "failures", "errors", "skipped")}
+        with open(os.path.join(out, "test_results.jsonl"), "a") as f:
+            f.write(json.dumps({"ts_ns": int(start), "end_ns": int(end), "exit_code": int(rc), "phase": phase,
+                                "argv": argv, **tot, "classes": len(classes),
+                                "compile_or_build_error": int(rc) != 0 and not classes,
+                                "failed": failed, "per_class": classes[:500]}) + "\n")
+PY
+fi
+exit $rc

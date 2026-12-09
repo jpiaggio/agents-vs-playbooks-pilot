@@ -1,0 +1,32 @@
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..572a269 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -496,6 +496,27 @@ public boolean isNaturalOrdering() {
+         return comparator == ComparableComparator.INSTANCE;
+     }
+ 
++    /**
++     * Returns the smallest range that contains both this range and {@code other}.
++     *
++     * <p>The result uses this range's comparator. If this range already contains
++     * {@code other}, this instance is returned.</p>
++     *
++     * @param other the other range, not null
++     * @return the spanning range
++     * @throws NullPointerException if {@code other} is null
++     * @since 3.19.0
++     */
++    public Range<T> span(final Range<T> other) {
++        Objects.requireNonNull(other, "other");
++        final T min = comparator.compare(minimum, other.minimum) <= 0 ? minimum : other.minimum;
++        final T max = comparator.compare(maximum, other.maximum) >= 0 ? maximum : other.maximum;
++        if (min == minimum && max == maximum) {
++            return this;
++        }
++        return of(min, max, comparator);
++    }
++
+     /**
+      * Tests whether this range is overlapped by the specified range.
+      *

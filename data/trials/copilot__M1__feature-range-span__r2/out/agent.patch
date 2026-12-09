@@ -1,0 +1,202 @@
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..638787b 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -530,6 +530,31 @@ public boolean isStartedBy(final T element) {
+         return comparator.compare(element, minimum) == 0;
+     }
+ 
++    /**
++     * Gets the smallest range that contains both this range and the specified range.
++     *
++     * <p>The ranges need not overlap. The result uses this range's comparator.</p>
++     *
++     * <p>If this range already contains the specified range, then this range is returned.</p>
++     *
++     * <p>This method may fail if the ranges have two different comparators or element types.</p>
++     *
++     * @param other  the range to span with this range, not null
++     * @return the smallest range containing both this range and the specified range
++     * @throws NullPointerException if {@code other} is {@code null}
++     * @throws RuntimeException if ranges cannot be compared
++     * @since 3.19.0
++     */
++    public Range<T> span(final Range<T> other) {
++        Objects.requireNonNull(other, "other");
++        if (containsRange(other)) {
++            return this;
++        }
++        final T min = getComparator().compare(minimum, other.minimum) < 0 ? minimum : other.minimum;
++        final T max = getComparator().compare(maximum, other.maximum) > 0 ? maximum : other.maximum;
++        return of(min, max, getComparator());
++    }
++
+     /**
+      * Gets the range as a {@link String}.
+      *
+diff --git a/src/test/java/org/apache/commons/lang3/RangeTest.java b/src/test/java/org/apache/commons/lang3/RangeTest.java
+index 167dfdf..3e8f060 100644
+--- a/src/test/java/org/apache/commons/lang3/RangeTest.java
++++ b/src/test/java/org/apache/commons/lang3/RangeTest.java
+@@ -430,6 +430,161 @@ void testSerializing() {
+         SerializationUtils.clone(intRange);
+     }
+ 
++    @Test
++    void testSpanCustomComparatorLength() {
++        final Comparator<String> lengthComp = Comparator.comparingInt(String::length);
++        final Range<String> range = Range.of("aaa", "bbbb", lengthComp);
++        // other below
++        final Range<String> below = range.span(Range.of("c", "dd", lengthComp));
++        assertSame(lengthComp, below.getComparator());
++        assertEquals("c", below.getMinimum());
++        assertEquals("bbbb", below.getMaximum());
++        // other above
++        final Range<String> above = range.span(Range.of("eeeee", "ffffff", lengthComp));
++        assertSame(lengthComp, above.getComparator());
++        assertEquals("aaa", above.getMinimum());
++        assertEquals("ffffff", above.getMaximum());
++        // overlapping
++        final Range<String> overlap = range.span(Range.of("zzzz", "yyyyy", lengthComp));
++        assertSame(lengthComp, overlap.getComparator());
++        assertEquals("aaa", overlap.getMinimum());
++        assertEquals("yyyyy", overlap.getMaximum());
++        assertFalse(overlap.isNaturalOrdering());
++        // contained
++        assertSame(range, range.span(Range.of("xxx", "yyy", lengthComp)));
++    }
++
++    @Test
++    void testSpanCustomComparatorUsesThisComparator() {
++        final Comparator<Integer> reverse = Comparator.reverseOrder();
++        // In reverse order, 20 is the minimum and 10 is the maximum.
++        final Range<Integer> range = Range.of(20, 10, reverse);
++        assertEquals(20, range.getMinimum());
++        assertEquals(10, range.getMaximum());
++        // other is "below" in reverse order
++        final Range<Integer> below = range.span(Range.of(30, 25, reverse));
++        assertSame(reverse, below.getComparator());
++        assertEquals(30, below.getMinimum());
++        assertEquals(10, below.getMaximum());
++        // other is "above" in reverse order
++        final Range<Integer> above = range.span(Range.of(8, 5, reverse));
++        assertSame(reverse, above.getComparator());
++        assertEquals(20, above.getMinimum());
++        assertEquals(5, above.getMaximum());
++        // overlapping
++        final Range<Integer> overlap = range.span(Range.of(15, 3, reverse));
++        assertSame(reverse, overlap.getComparator());
++        assertEquals(20, overlap.getMinimum());
++        assertEquals(3, overlap.getMaximum());
++        // this contains other
++        assertSame(range, range.span(Range.of(15, 12, reverse)));
++    }
++
++    @Test
++    void testSpanDisjointOtherAbove() {
++        final Range<Integer> result = intRange.span(Range.of(30, 40));
++        assertEquals(Range.of(10, 40), result);
++        assertEquals(10, result.getMinimum());
++        assertEquals(40, result.getMaximum());
++    }
++
++    @Test
++    void testSpanDisjointOtherBelow() {
++        final Range<Integer> result = intRange.span(Range.of(-5, 0));
++        assertEquals(Range.of(-5, 20), result);
++        assertEquals(-5, result.getMinimum());
++        assertEquals(20, result.getMaximum());
++    }
++
++    @Test
++    void testSpanNaturalOrdering() {
++        assertTrue(intRange.span(Range.of(15, 30)).isNaturalOrdering());
++        assertTrue(intRange.span(Range.of(30, 40)).isNaturalOrdering());
++        assertTrue(intRange.span(Range.of(1, 2)).isNaturalOrdering());
++        assertTrue(intRange.span(Range.of(0, 100)).isNaturalOrdering());
++        assertTrue(intRange.span(Range.of(12, 14)).isNaturalOrdering());
++    }
++
++    @Test
++    void testSpanNull() {
++        assertNullPointerException(() -> intRange.span(null));
++        assertNullPointerException(() -> Range.of("a", "b", Comparator.<String>naturalOrder()).span(null));
++    }
++
++    @Test
++    void testSpanOtherContainsThis() {
++        final Range<Integer> other = Range.of(0, 100);
++        final Range<Integer> result = intRange.span(other);
++        assertEquals(other, result);
++        assertEquals(0, result.getMinimum());
++        assertEquals(100, result.getMaximum());
++        // shares a boundary
++        assertEquals(Range.of(10, 30), intRange.span(Range.of(10, 30)));
++        assertEquals(Range.of(5, 20), intRange.span(Range.of(5, 20)));
++    }
++
++    @Test
++    void testSpanOverlapping() {
++        final Range<Integer> overlapAbove = intRange.span(Range.of(15, 30));
++        assertEquals(Range.of(10, 30), overlapAbove);
++        assertEquals(10, overlapAbove.getMinimum());
++        assertEquals(30, overlapAbove.getMaximum());
++        final Range<Integer> overlapBelow = intRange.span(Range.of(0, 15));
++        assertEquals(Range.of(0, 20), overlapBelow);
++        assertEquals(0, overlapBelow.getMinimum());
++        assertEquals(20, overlapBelow.getMaximum());
++        // operands are unchanged
++        assertEquals(Range.of(10, 20), intRange);
++    }
++
++    @Test
++    void testSpanSingleElement() {
++        final Range<Integer> single = Range.of(5, 5);
++        // single with single, equal
++        assertSame(single, single.span(Range.of(5, 5)));
++        // single with single, different
++        assertEquals(Range.of(5, 9), single.span(Range.of(9, 9)));
++        assertEquals(Range.of(1, 5), single.span(Range.of(1, 1)));
++        // single inside a larger range
++        assertSame(intRange, intRange.span(Range.of(15, 15)));
++        assertSame(intRange, intRange.span(Range.of(10, 10)));
++        assertSame(intRange, intRange.span(Range.of(20, 20)));
++        // larger range around a single
++        assertEquals(Range.of(5, 20), Range.of(5, 5).span(intRange).span(Range.of(5, 5)));
++        assertEquals(Range.of(10, 20), Range.of(15, 15).span(intRange));
++        // single outside a larger range
++        assertEquals(Range.of(10, 25), intRange.span(Range.of(25, 25)));
++        assertEquals(Range.of(3, 20), intRange.span(Range.of(3, 3)));
++    }
++
++    @Test
++    void testSpanThisContainsOther() {
++        final Range<Integer> inner = Range.of(12, 18);
++        assertSame(intRange, intRange.span(inner));
++        // equal range returns the same instance
++        assertSame(intRange, intRange.span(Range.of(10, 20)));
++        assertSame(intRange, intRange.span(intRange));
++        // shared boundaries
++        assertSame(intRange, intRange.span(Range.of(10, 15)));
++        assertSame(intRange, intRange.span(Range.of(15, 20)));
++    }
++
++    @Test
++    void testSpanTouchingBoundaries() {
++        // other starts where this ends
++        final Range<Integer> upper = intRange.span(Range.of(20, 30));
++        assertEquals(Range.of(10, 30), upper);
++        assertEquals(10, upper.getMinimum());
++        assertEquals(30, upper.getMaximum());
++        // other ends where this starts
++        final Range<Integer> lower = intRange.span(Range.of(0, 10));
++        assertEquals(Range.of(0, 20), lower);
++        assertEquals(0, lower.getMinimum());
++        assertEquals(20, lower.getMaximum());
++        // adjacent but not overlapping (no gap element for integers, still a span)
++        assertEquals(Range.of(10, 40), intRange.span(Range.of(21, 40)));
++    }
++
+     @Test
+     void testToString() {
+         assertNotNull(byteRange.toString());

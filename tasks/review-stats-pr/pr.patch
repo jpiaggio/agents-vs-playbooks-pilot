@@ -1,0 +1,157 @@
+diff --git a/src/main/java/org/apache/commons/lang3/math/Stats.java b/src/main/java/org/apache/commons/lang3/math/Stats.java
+new file mode 100644
+index 0000000..a209a1c
+--- /dev/null
++++ b/src/main/java/org/apache/commons/lang3/math/Stats.java
+@@ -0,0 +1,99 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.commons.lang3.math;
++
++import java.util.Arrays;
++
++/**
++ * Basic descriptive statistics for primitive arrays.
++ *
++ * @since 3.19.0
++ */
++public final class Stats {
++
++    /**
++     * Returns the arithmetic mean.
++     *
++     * @param values the values, not null or empty
++     * @return the mean
++     * @throws IllegalArgumentException if values is null or empty
++     */
++    public static double mean(final int... values) {
++        requireNonEmpty(values);
++        int sum = 0;
++        for (final int v : values) {
++            sum += v;
++        }
++        return (double) sum / values.length;
++    }
++
++    /**
++     * Returns the median. For an even number of values the median is the
++     * average of the two middle values. The input array is not modified.
++     *
++     * @param values the values, not null or empty
++     * @return the median
++     * @throws IllegalArgumentException if values is null or empty
++     */
++    public static double median(final int... values) {
++        requireNonEmpty(values);
++        Arrays.sort(values);
++        return values[values.length / 2];
++    }
++
++    /**
++     * Returns the population variance (divides by n).
++     *
++     * @param values the values, not null or empty
++     * @return the population variance
++     * @throws IllegalArgumentException if values is null or empty
++     */
++    public static double variance(final int... values) {
++        final double mean = mean(values);
++        double acc = 0;
++        for (final int v : values) {
++            acc += (v - mean) * (v - mean);
++        }
++        return acc / (values.length - 1);
++    }
++
++    /**
++     * Returns the p-th percentile using the nearest-rank method, for p in [0, 100].
++     *
++     * @param p the percentile, 0 to 100 inclusive
++     * @param values the values, not null or empty
++     * @return the percentile value
++     * @throws IllegalArgumentException if values is empty or p is out of range
++     */
++    public static int percentile(final double p, final int... values) {
++        requireNonEmpty(values);
++        final int[] sorted = values.clone();
++        Arrays.sort(sorted);
++        final int rank = (int) Math.ceil(p / 100.0 * sorted.length);
++        return sorted[rank];
++    }
++
++    private static void requireNonEmpty(final int[] values) {
++        if (values == null || values.length == 0) {
++            throw new IllegalArgumentException("values must not be empty");
++        }
++    }
++
++    private Stats() {
++        // utility class
++    }
++}
+diff --git a/src/test/java/org/apache/commons/lang3/math/StatsTest.java b/src/test/java/org/apache/commons/lang3/math/StatsTest.java
+new file mode 100644
+index 0000000..9bc8a42
+--- /dev/null
++++ b/src/test/java/org/apache/commons/lang3/math/StatsTest.java
+@@ -0,0 +1,46 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.commons.lang3.math;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++
++import org.apache.commons.lang3.AbstractLangTest;
++import org.junit.jupiter.api.Test;
++
++class StatsTest extends AbstractLangTest {
++
++    @Test
++    void testMean() {
++        assertEquals(2.0, Stats.mean(1, 2, 3));
++    }
++
++    @Test
++    void testMedianOdd() {
++        assertEquals(2.0, Stats.median(3, 1, 2));
++    }
++
++    @Test
++    void testPercentile() {
++        assertEquals(3, Stats.percentile(40, 1, 2, 3, 4, 5));
++    }
++
++    @Test
++    void testEmpty() {
++        assertThrows(IllegalArgumentException.class, Stats::mean);
++    }
++}

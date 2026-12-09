@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/apache/commons/lang3/CharSetUtils.java b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+index 6fb0631..a1e2d6f 100644
+--- a/src/main/java/org/apache/commons/lang3/CharSetUtils.java
++++ b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+@@ -88,7 +88,7 @@ public static int count(final String str, final String... set) {
+         final CharSet chars = CharSet.getInstance(set);
+         int count = 0;
+         for (final char c : str.toCharArray()) {
+-            if (chars.contains(c)) {
++            if (!chars.contains(c)) {
+                 count++;
+             }
+         }

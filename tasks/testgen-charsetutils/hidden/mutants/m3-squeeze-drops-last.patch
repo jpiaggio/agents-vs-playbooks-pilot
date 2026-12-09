@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/apache/commons/lang3/CharSetUtils.java b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+index 6fb0631..8347254 100644
+--- a/src/main/java/org/apache/commons/lang3/CharSetUtils.java
++++ b/src/main/java/org/apache/commons/lang3/CharSetUtils.java
+@@ -211,7 +211,7 @@ public static String squeeze(final String str, final String... set) {
+         Character inChars = null;
+         Character notInChars = null;
+         buffer.append(lastChar);
+-        for (int i = 1; i < sz; i++) {
++        for (int i = 1; i < sz - 1; i++) {
+             ch = chrs[i];
+             if (ch == lastChar) {
+                 if (inChars != null && ch == inChars) {

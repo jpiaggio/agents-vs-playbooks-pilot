@@ -1,0 +1,10 @@
+id: feature-array-chunk
+scenario: feature
+difficulty: medium
+description: Add ArrayUtils.chunk overloads (generic + int + long) preserving runtime component type; hidden behavioural tests.
+prompt: prompt.md
+reference: reference.patch
+oracle:
+  hidden_tests: hidden
+  fail_to_pass: [ArrayUtilsChunkBenchTest]
+  pass_to_pass: [ArrayUtilsTest, ArrayUtilsAddTest, ArrayUtilsRemoveTest]

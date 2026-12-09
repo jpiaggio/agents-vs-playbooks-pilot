@@ -1,0 +1,12 @@
+id: bugfix-charsequence-region
+scenario: bugfix
+difficulty: medium
+description: Seeded bounds bug in package-private CharSequenceUtils.regionMatches; surfaces via public StringUtils API with non-String CharSequences. Not covered by existing tests (hidden regression test).
+setup:
+  patch: setup.patch
+prompt: prompt.md
+oracle:
+  restore_from_base: [src/test]
+  hidden_tests: hidden
+  fail_to_pass: [RegionMatchesBenchTest]
+  pass_to_pass: [CharSequenceUtilsTest, StringUtilsStartsEndsWithTest, StringUtilsContainsTest, StringUtilsEqualsIndexOfTest, StringUtilsTest]

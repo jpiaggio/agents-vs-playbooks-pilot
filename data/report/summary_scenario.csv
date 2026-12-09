@@ -1,0 +1,17 @@
+harness,condition,scenario,mean,count
+copilot,M0,bugfix,1.0,4
+copilot,M0,feature,1.0,4
+copilot,M0,refactor,1.0,4
+copilot,M0,testgen,1.0,4
+copilot,M1,bugfix,1.0,4
+copilot,M1,feature,1.0,4
+copilot,M1,refactor,1.0,4
+copilot,M1,testgen,1.0,4
+copilot,S0,bugfix,1.0,4
+copilot,S0,feature,1.0,4
+copilot,S0,refactor,1.0,4
+copilot,S0,testgen,1.0,4
+copilot,S1,bugfix,1.0,4
+copilot,S1,feature,1.0,4
+copilot,S1,refactor,1.0,4
+copilot,S1,testgen,1.0,4

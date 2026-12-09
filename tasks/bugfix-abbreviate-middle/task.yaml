@@ -1,0 +1,11 @@
+id: bugfix-abbreviate-middle
+scenario: bugfix
+difficulty: easy
+description: Seeded off-by-one in StringUtils.abbreviateMiddle (odd target lengths).
+setup:
+  patch: setup.patch
+prompt: prompt.md
+oracle:
+  restore_from_base: [src/test]
+  fail_to_pass: [StringUtilsAbbreviateTest]
+  pass_to_pass: [StringUtilsTest, StringUtilsSubstringTest]

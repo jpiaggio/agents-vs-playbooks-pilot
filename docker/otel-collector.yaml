@@ -1,0 +1,18 @@
+# Receives OTLP from both agent CLIs and writes everything to JSON-lines files.
+# Trials are told apart by the resource attribute bench.trial_id.
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+      http: {endpoint: 0.0.0.0:4318}
+processors:
+  batch: {timeout: 2s}
+exporters:
+  file/traces:  {path: /otel/traces.jsonl}
+  file/metrics: {path: /otel/metrics.jsonl}
+  file/logs:    {path: /otel/logs.jsonl}
+service:
+  pipelines:
+    traces:  {receivers: [otlp], processors: [batch], exporters: [file/traces]}
+    metrics: {receivers: [otlp], processors: [batch], exporters: [file/metrics]}
+    logs:    {receivers: [otlp], processors: [batch], exporters: [file/logs]}

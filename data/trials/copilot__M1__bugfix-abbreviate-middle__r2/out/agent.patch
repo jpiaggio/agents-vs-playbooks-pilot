@@ -1,0 +1,34 @@
+diff --git a/src/main/java/org/apache/commons/lang3/StringUtils.java b/src/main/java/org/apache/commons/lang3/StringUtils.java
+index aaafcdf..056656c 100644
+--- a/src/main/java/org/apache/commons/lang3/StringUtils.java
++++ b/src/main/java/org/apache/commons/lang3/StringUtils.java
+@@ -422,7 +422,7 @@ public static String abbreviateMiddle(final String str, final String middle, fin
+             return str;
+         }
+         final int targetSting = length - middle.length();
+-        final int startOffset = targetSting / 2;
++        final int startOffset = targetSting / 2 + targetSting % 2;
+         final int endOffset = str.length() - targetSting / 2;
+         return str.substring(0, startOffset) + middle + str.substring(endOffset);
+     }
+diff --git a/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java b/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java
+index fa0ab92..b011749 100644
+--- a/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java
++++ b/src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java
+@@ -195,6 +195,16 @@ void testAbbreviateMiddle() {
+         assertEquals("ab.ef", StringUtils.abbreviateMiddle("abcdef", ".", 5));
+     }
+ 
++    @Test
++    void testAbbreviateMiddleResultHasRequestedLength() {
++        final String str = "abcdefghijklmnopqrstuvwxyz";
++        for (final String middle : new String[] { ".", "..", "..." }) {
++            for (int length = middle.length() + 2; length < str.length(); length++) {
++                assertEquals(length, StringUtils.abbreviateMiddle(str, middle, length).length(), middle + " " + length);
++            }
++        }
++    }
++
+     /**
+      * Tests <a href="LANG-1770">https://issues.apache.org/jira/projects/LANG/issues/LANG-1770</a>.
+      */

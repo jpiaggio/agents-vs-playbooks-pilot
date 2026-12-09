@@ -1,0 +1,200 @@
+{
+  "trial_id": "copilot__S0__bugfix-abbreviate-middle__r2",
+  "wall_s": 43.16,
+  "agent_exit": 0,
+  "timed_out": false,
+  "transcript": {
+    "source": "copilot-jsonl",
+    "event_types": {
+      "session.start": 1,
+      "session.indexed_search": 2,
+      "session.info": 1,
+      "session.mcp_servers_loaded": 1,
+      "session.tools_updated": 1,
+      "instruction.update": 2,
+      "user.message": 1,
+      "assistant.turn_start": 4,
+      "model.call_start": 4,
+      "assistant.tool_call_delta": 88,
+      "model.call_finished": 4,
+      "assistant.message": 4,
+      "tool.execution_start": 4,
+      "model.call_final_result": 4,
+      "tool.execution_complete": 4,
+      "assistant.turn_end": 4,
+      "assistant.message_start": 2,
+      "assistant.message_delta": 71,
+      "session.background_tasks_changed": 6,
+      "assistant.reasoning_delta": 17,
+      "assistant.reasoning": 2,
+      "session.usage_checkpoint": 1,
+      "assistant.idle": 1,
+      "result": 1
+    },
+    "tokens": {
+      "output_tokens": 1031,
+      "premium_requests": 1.0
+    },
+    "ai_units": 4.26423,
+    "tool_calls": 4,
+    "tool_calls_by_name": {
+      "grep": 2,
+      "edit": 1,
+      "bash": 1
+    },
+    "subagent_invocations": 0,
+    "subagents": {},
+    "time_to_first_edit_s": 5.487586975097656
+  },
+  "otel": {
+    "spans": 84,
+    "log_records": 0,
+    "operations": {
+      "session.mcp_startup_wait": 1,
+      "execute_tool": 4,
+      "chat": 4,
+      "session.timing.model_resolution": 2,
+      "session.timing.content_exclusion_policy_resolution": 1,
+      "session.timing.content_exclusion_preparation": 1,
+      "session.timing.custom_agent_loading": 1,
+      "session.timing.skills_loading": 1,
+      "session.timing.mcp_bridge_reconciliation": 1,
+      "session.timing.mcp_initialization": 1,
+      "session.timing.github_mcp_authentication": 1,
+      "session.timing.mcp_snapshot_publication": 1,
+      "session.timing.security_review_opt_in": 1,
+      "session.timing.lsp_initialization": 1,
+      "session.timing.mcp_projection_load": 3,
+      "session.timing.mcp_projection_normalize": 3,
+      "session.timing.prompt_environment": 1,
+      "session.timing.mcp_catalog": 1,
+      "session.timing.system_message_inputs": 1,
+      "session.timing.skills_custom_agents": 1,
+      "session.timing.turn_preparation": 1,
+      "session.timing.context_assembly": 1,
+      "session.timing.turn_setup": 1,
+      "session.timing.user_message_prompt_hooks": 1,
+      "session.timing.user_message_preamble_context": 1,
+      "session.timing.user_message_preamble_producers": 1,
+      "session.timing.user_message_attachment_gate": 1,
+      "session.timing.user_message_attachment_preparation": 1,
+      "session.timing.user_message_preamble_assembly": 1,
+      "session.timing.user_prompt_transformed": 1,
+      "session.timing.user_message_event_emission": 1,
+      "session.timing.user_message_emission": 1,
+      "session.timing.pre_request_capability_pruning": 2,
+      "session.timing.pre_request_compaction": 2,
+      "session.timing.pre_request_jit_instruction": 2,
+      "session.timing.pre_request_response_limits": 2,
+      "session.timing.pre_request_truncation": 2,
+      "session.timing.pre_request_immediate_prompts": 2,
+      "session.timing.pre_request_image_processing": 2,
+      "session.timing.pre_request_finalization": 2,
+      "session.timing.attempt_pre_request": 2,
+      "session.timing.attempt_cache_control": 2,
+      "session.timing.attempt_message_assembly": 2,
+      "session.timing.attempt_incremental_input": 2,
+      "session.timing.attempt_request_capture": 2,
+      "session.timing.prompt_cache_prefix_capture": 2,
+      "session.timing.model_request_preparation": 2,
+      "session.timing.model_physical_dispatch_to_completion": 2,
+      "session.timing.model_http_to_response_headers": 2,
+      "session.timing.model_http_response_headers_to_first_token": 2,
+      "session.timing.model_http_response_headers_to_first_output": 2,
+      "session.timing.output_forwarding": 1,
+      "session.first_turn": 1,
+      "invoke_agent": 1
+    },
+    "tokens": {
+      "input_tokens": 104325,
+      "output_tokens": 1031,
+      "cache_read_tokens": 95198,
+      "cache_write_tokens": 9117
+    },
+    "cost_usd": null,
+    "tool_calls_by_name": {
+      "grep": 2,
+      "edit": 1,
+      "bash": 1
+    },
+    "subagents": {}
+  },
+  "commands": {
+    "mvn_invocations": 1,
+    "test_runs": 1,
+    "failed_test_runs": 0,
+    "build_time_s": 26.18,
+    "git_invocations": 139,
+    "full_suite_runs": 0,
+    "time_to_first_green_test_s": 9.35
+  },
+  "resources": {
+    "samples": 7,
+    "cpu_pct_mean": 156.5,
+    "cpu_pct_max": 326.23,
+    "mem_mb_max": 1148.9
+  },
+  "hooks": {
+    "events": 0
+  },
+  "tests": {
+    "runs": 1,
+    "build_errors": 0,
+    "runs_with_failures": 0,
+    "first_all_green_s": 9.35,
+    "distinct_failing_tests": 0,
+    "max_tests_in_a_run": 325,
+    "last_run": {
+      "tests": 325,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "t_s": 9.35
+    },
+    "trajectory": [
+      {
+        "t_s": 9.35,
+        "tests": 325,
+        "fail": 0,
+        "exit": 0
+      }
+    ]
+  },
+  "egress": {
+    "connections": 9,
+    "denied": 0,
+    "hosts": {
+      "exp.individual.githubcopilot.com": 1,
+      "api.individual.githubcopilot.com": 2,
+      "api.github.com": 2,
+      "telemetry.individual.githubcopilot.com": 4
+    },
+    "denied_hosts": {},
+    "bytes_up": 296552,
+    "bytes_down": 817129
+  },
+  "headline": {
+    "input_tokens": 104325,
+    "output_tokens": 1031,
+    "cache_read_tokens": 95198,
+    "cache_write_tokens": 9117,
+    "cost_usd": null,
+    "premium_requests": 1.0,
+    "ai_units": 4.26423,
+    "tool_calls": 4,
+    "subagent_invocations": 0,
+    "time_to_first_edit_s": 5.487586975097656,
+    "time_to_first_green_test_s": 9.35,
+    "test_runs": 1,
+    "build_time_s": 26.18,
+    "tool_failures": null,
+    "compactions": null,
+    "subagent_time_s": null,
+    "snapshots": null,
+    "test_runs_with_failures": 0,
+    "build_errors": 0,
+    "first_all_green_s": 9.35,
+    "egress_denied": 0,
+    "total_input_tokens": 104325
+  }
+}

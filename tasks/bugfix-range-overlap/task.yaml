@@ -1,0 +1,11 @@
+id: bugfix-range-overlap
+scenario: bugfix
+difficulty: easy
+description: Seeded logic bug in Range.isOverlappedBy; symptom reported as an issue.
+setup:
+  patch: setup.patch
+prompt: prompt.md
+oracle:
+  restore_from_base: [src/test]
+  fail_to_pass: [RangeTest, IntegerRangeTest, LongRangeTest, DoubleRangeTest]
+  pass_to_pass: [StringUtilsTest, ArrayUtilsTest, CharRangeTest]

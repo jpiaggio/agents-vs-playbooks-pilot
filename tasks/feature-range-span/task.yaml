@@ -1,0 +1,10 @@
+id: feature-range-span
+scenario: feature
+difficulty: easy
+description: Add Range#span(Range) from a short spec; hidden behavioural tests.
+prompt: prompt.md
+reference: reference.patch
+oracle:
+  hidden_tests: hidden
+  fail_to_pass: [RangeSpanBenchTest]
+  pass_to_pass: [RangeTest, IntegerRangeTest, LongRangeTest, DoubleRangeTest]

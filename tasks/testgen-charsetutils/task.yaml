@@ -1,0 +1,14 @@
+id: testgen-charsetutils
+scenario: testgen
+difficulty: medium
+description: Unit tests for CharSetUtils were deleted; agent must write them. Scored by JaCoCo coverage and a hidden hand-written mutant set.
+setup:
+  delete: [src/test/java/org/apache/commons/lang3/CharSetUtilsTest.java]
+prompt: prompt.md
+reference_restore: [src/test/java/org/apache/commons/lang3/CharSetUtilsTest.java]
+oracle:
+  fail_to_pass: [CharSetUtilsTest]
+  pass_to_pass: []
+  coverage: {class: org.apache.commons.lang3.CharSetUtils, test: CharSetUtilsTest, min_line: 0.95, min_branch: 0.90}
+  mutants: {dir: hidden/mutants, test: CharSetUtilsTest, min_kill_rate: 0.85}
+  forbid_changes: [src/main]

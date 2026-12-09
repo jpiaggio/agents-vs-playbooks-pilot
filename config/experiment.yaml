@@ -1,0 +1,48 @@
+# Experiment definition. One trial = (harness, condition, task, repetition).
+# Full factorial: harnesses x 4 conditions x N tasks x `repetitions`.
+# Current scope: Claude Code only (1 x 4 x 8 x 5 = 160 trials).
+
+name: agents-vs-playbooks-v1
+repetitions: 5            # >=5 per cell recommended; agents are stochastic
+seed: 20261206            # used to shuffle trial order (avoids time-of-day / API-drift confounds)
+results_dir: results
+
+# Target repository (pinned). Tasks may override repo/base_ref.
+repo:
+  url: https://github.com/apache/commons-lang.git
+  base_ref: rel/commons-lang-3.18.0      # resolves to commit below
+  base_commit: 5b59487808d0b86a94ad7a1ebd4c200e09b7be09
+
+# Container image every trial runs in (agent + oracle). Built from docker/Dockerfile.
+image: agentbench/java-agents:latest
+
+limits:
+  wall_clock_minutes: 20          # hard kill per trial (counts as unresolved)
+  max_budget_usd: 3               # Claude Code --max-budget-usd (counts as unresolved)
+  max_turns: 200
+
+# 2x2 factorial over architecture x guidance. Each condition is a set of files
+# installed into the workspace before the agent starts (see conditions/).
+conditions:
+  S0:  {architecture: single, playbooks: false, description: "Single agent, no repo guidance (control)"}
+  S1:  {architecture: single, playbooks: true,  description: "Single agent + AGENTS.md + playbooks (skills)"}
+  M0:  {architecture: multi,  playbooks: false, description: "Orchestrator + specialised sub-agents"}
+  M1:  {architecture: multi,  playbooks: true,  description: "Orchestrator + sub-agents + playbooks"}
+
+# Harnesses to compare. `model` should be held constant across harnesses where
+# possible (Copilot CLI can run Claude models) so harness and model effects can
+# be separated. Add a second Copilot entry with a different model for a model axis.
+harnesses:
+  claude:
+    adapter: claude_code
+    model: claude-sonnet-5-5
+    effort: medium           # cost-reduced; keep identical across conditions
+  # Copilot CLI is out of scope for this study. The adapter is kept (harness/agents.py);
+  # uncomment to add it back as a second harness.
+  copilot:
+    adapter: copilot_cli
+    model: claude-sonnet-5.5   # check `copilot --model` list; pin the exact id you use
+    effort: high
+
+# Which tasks to include (directory names under tasks/). Empty = all.
+tasks: []

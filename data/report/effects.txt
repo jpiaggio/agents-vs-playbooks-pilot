@@ -1,0 +1,16 @@
+copilot  playbooks (single)               resolved  S1-S0: +0.000  95% CI [+0.000, +0.000]  (tasks=4)
+copilot  playbooks (single)               wall_s    S1-S0: +17.126  95% CI [+4.814, +28.164]  (tasks=4)
+copilot  multi-agent (no playbooks)       resolved  M0-S0: +0.000  95% CI [+0.000, +0.000]  (tasks=4)
+copilot  multi-agent (no playbooks)       wall_s    M0-S0: +91.406  95% CI [+39.420, +120.495]  (tasks=4)
+copilot  multi-agent (with playbooks)     resolved  M1-S1: +0.000  95% CI [+0.000, +0.000]  (tasks=4)
+copilot  multi-agent (with playbooks)     wall_s    M1-S1: +89.409  95% CI [+30.396, +147.174]  (tasks=4)
+copilot  playbooks (multi)                resolved  M1-M0: +0.000  95% CI [+0.000, +0.000]  (tasks=4)
+copilot  playbooks (multi)                wall_s    M1-M0: +15.129  95% CI [-10.828, +35.951]  (tasks=4)
+copilot  multi-agent vs playbooks         resolved  M0-S1: +0.000  95% CI [+0.000, +0.000]  (tasks=4)
+copilot  multi-agent vs playbooks         wall_s    M0-S1: +74.281  95% CI [+13.102, +112.494]  (tasks=4)
+
+== Logistic regression, harness=copilot (task fixed effects, task-clustered SE)
+          Coef.  Std.Err.   z  P>|z|  [0.025  0.975]
+multi     1.269       NaN NaN    NaN     NaN     NaN
+pb        1.269       NaN NaN    NaN     NaN     NaN
+multi:pb  1.096       NaN NaN    NaN     NaN     NaN

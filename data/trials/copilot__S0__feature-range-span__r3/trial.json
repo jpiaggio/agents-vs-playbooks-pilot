@@ -1,0 +1,25 @@
+{
+  "trial_id": "copilot__S0__feature-range-span__r3",
+  "harness": "copilot",
+  "adapter": "copilot_cli",
+  "model": "claude-sonnet-5.5",
+  "effort": "high",
+  "condition": "S0",
+  "architecture": "single",
+  "playbooks": false,
+  "description": "Single agent, no repo guidance (control)",
+  "task": "feature-range-span",
+  "scenario": "feature",
+  "difficulty": "easy",
+  "rep": 3,
+  "prompt_sha256": "c28c9fd95930fd0d54205f2fb29f10ab5d06d0e50b14df668c3a1a6ef4bac2f9",
+  "workspace": {
+    "base_commit": "5b59487808d0b86a94ad7a1ebd4c200e09b7be09",
+    "start": "97fce3473ed8a74131fc15cf2c0e763ce0a6dc5e"
+  },
+  "image": "agentbench/java-agents:latest",
+  "started_at": 1796852649.60378,
+  "agent_exit": 0,
+  "container_wall_s": 42.21,
+  "contamination_flags": []
+}

@@ -1,0 +1,25 @@
+{
+  "trial_id": "copilot__S1__bugfix-abbreviate-middle__r1",
+  "harness": "copilot",
+  "adapter": "copilot_cli",
+  "model": "claude-sonnet-5.5",
+  "effort": "high",
+  "condition": "S1",
+  "architecture": "single",
+  "playbooks": true,
+  "description": "Single agent + AGENTS.md + playbooks (skills)",
+  "task": "bugfix-abbreviate-middle",
+  "scenario": "bugfix",
+  "difficulty": "easy",
+  "rep": 1,
+  "prompt_sha256": "ede566e0c5815f83503e38c52af67b69e5727064ad93849635472a20740b33c7",
+  "workspace": {
+    "base_commit": "5b59487808d0b86a94ad7a1ebd4c200e09b7be09",
+    "start": "22e39f75ee073bbe9870b67a66f857b1259f126f"
+  },
+  "image": "agentbench/java-agents:latest",
+  "started_at": 1796853416.436959,
+  "agent_exit": 0,
+  "container_wall_s": 57.13,
+  "contamination_flags": []
+}

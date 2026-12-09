@@ -1,0 +1,93 @@
+diff --git a/src/changes/changes.xml b/src/changes/changes.xml
+index 9d42aac..569e4ca 100644
+--- a/src/changes/changes.xml
++++ b/src/changes/changes.xml
+@@ -153,6 +153,7 @@ The <action> type attribute can be add,update,fix,remove.
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add builders for LockingVisitors implementations.</action>
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add EnumSet.stream(Class).</action>
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add org.apache.commons.lang3.SystemProperties.isPropertySet(String).</action>
++    <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add Range.span(Range).</action>
+     <!-- UPDATE -->
+     <action                   type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.commons:commons-parent from 73 to 85 #1267, #1277, #1283, #1288, #1302, #1377.</action>
+     <action                   type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">[site] Bump org.codehaus.mojo:taglist-maven-plugin from 3.1.0 to 3.2.1 #1300.</action>
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..d80154c 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -530,6 +530,26 @@ public boolean isStartedBy(final T element) {
+         return comparator.compare(element, minimum) == 0;
+     }
+ 
++    /**
++     * Calculates the smallest range that contains both {@code this} range and the specified range.
++     *
++     * <p>The ranges need not overlap. The result uses the comparator of {@code this} range.</p>
++     *
++     * @param other the range to span with {@code this} range, not null
++     * @return the smallest range containing both ranges; {@code this} if it already contains {@code other}
++     * @throws NullPointerException if {@code other} is {@code null}
++     * @since 3.19.0
++     */
++    public Range<T> span(final Range<T> other) {
++        Objects.requireNonNull(other, "other");
++        if (containsRange(other)) {
++            return this;
++        }
++        final T min = comparator.compare(minimum, other.minimum) < 0 ? minimum : other.minimum;
++        final T max = comparator.compare(maximum, other.maximum) > 0 ? maximum : other.maximum;
++        return of(min, max, comparator);
++    }
++
+     /**
+      * Gets the range as a {@link String}.
+      *
+diff --git a/src/test/java/org/apache/commons/lang3/RangeTest.java b/src/test/java/org/apache/commons/lang3/RangeTest.java
+index 167dfdf..deaa34d 100644
+--- a/src/test/java/org/apache/commons/lang3/RangeTest.java
++++ b/src/test/java/org/apache/commons/lang3/RangeTest.java
+@@ -430,6 +430,45 @@ void testSerializing() {
+         SerializationUtils.clone(intRange);
+     }
+ 
++    @Test
++    void testSpan() {
++        // overlapping (intRange is 10..20)
++        assertEquals(Range.of(5, 20), intRange.span(Range.of(5, 15)));
++        assertEquals(Range.of(10, 25), intRange.span(Range.of(15, 25)));
++        // disjoint, both orders
++        assertEquals(Range.of(0, 20), intRange.span(Range.of(0, 5)));
++        assertEquals(Range.of(10, 30), intRange.span(Range.of(25, 30)));
++        assertEquals(Range.of(0, 20), Range.of(0, 5).span(intRange));
++        assertEquals(Range.of(10, 30), Range.of(25, 30).span(intRange));
++        // adjacent
++        assertEquals(Range.of(10, 21), intRange.span(Range.of(21, 21)));
++        // this contains other: same instance
++        assertSame(intRange, intRange.span(Range.of(12, 18)));
++        assertSame(intRange, intRange.span(Range.of(10, 20)));
++        assertSame(intRange, intRange.span(Range.of(10, 10)));
++        assertSame(intRange, intRange.span(Range.of(20, 20)));
++        // other contains this
++        assertEquals(Range.of(0, 30), intRange.span(Range.of(0, 30)));
++        // equal ranges
++        assertEquals(intRange, intRange.span(Range.of(10, 20)));
++        assertSame(intRange, intRange.span(intRange));
++        // comparator of this range is used
++        final Comparator<String> ci = String.CASE_INSENSITIVE_ORDER;
++        final Range<String> thisRange = Range.of("b", "d", ci);
++        final Range<String> result = thisRange.span(Range.of("C", "F"));
++        assertSame(ci, result.getComparator());
++        assertEquals("b", result.getMinimum()); // natural order would pick "C"
++        assertEquals("F", result.getMaximum());
++        // the other range's comparator is not used for the result
++        final Range<String> natural = Range.of("C", "F");
++        final Range<String> result2 = natural.span(thisRange);
++        assertSame(natural.getComparator(), result2.getComparator());
++        assertEquals("C", result2.getMinimum());
++        assertEquals("d", result2.getMaximum());
++        // null
++        assertNullPointerException(() -> intRange.span(null));
++    }
++
+     @Test
+     void testToString() {
+         assertNotNull(byteRange.toString());

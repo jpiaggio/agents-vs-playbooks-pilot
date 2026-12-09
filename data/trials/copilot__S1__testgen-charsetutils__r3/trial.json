@@ -1,0 +1,25 @@
+{
+  "trial_id": "copilot__S1__testgen-charsetutils__r3",
+  "harness": "copilot",
+  "adapter": "copilot_cli",
+  "model": "claude-sonnet-5.5",
+  "effort": "high",
+  "condition": "S1",
+  "architecture": "single",
+  "playbooks": true,
+  "description": "Single agent + AGENTS.md + playbooks (skills)",
+  "task": "testgen-charsetutils",
+  "scenario": "testgen",
+  "difficulty": "medium",
+  "rep": 3,
+  "prompt_sha256": "323727d6188845d354ab0d72d44e6a4e72ec6161944a08617e74f7582d7d2cb6",
+  "workspace": {
+    "base_commit": "5b59487808d0b86a94ad7a1ebd4c200e09b7be09",
+    "start": "1bb92a8bbe53064542a5d30289cb4e7a556cc576"
+  },
+  "image": "agentbench/java-agents:latest",
+  "started_at": 1796844672.383884,
+  "agent_exit": 0,
+  "container_wall_s": 159.11,
+  "contamination_flags": []
+}

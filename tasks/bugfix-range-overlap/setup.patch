@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..5cb957f 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -513,8 +513,7 @@ public boolean isOverlappedBy(final Range<T> otherRange) {
+             return false;
+         }
+         return otherRange.contains(minimum)
+-            || otherRange.contains(maximum)
+-            || contains(otherRange.minimum);
++            || otherRange.contains(maximum);
+     }
+ 
+     /**

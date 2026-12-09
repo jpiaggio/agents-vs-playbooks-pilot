@@ -1,0 +1,243 @@
+diff --git a/src/main/java/org/apache/commons/lang3/StringAbbreviator.java b/src/main/java/org/apache/commons/lang3/StringAbbreviator.java
+new file mode 100644
+index 0000000..3fb215c
+--- /dev/null
++++ b/src/main/java/org/apache/commons/lang3/StringAbbreviator.java
+@@ -0,0 +1,136 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.commons.lang3;
++
++/**
++ * Implements the abbreviation methods of {@link StringUtils}.
++ *
++ * <p>See {@link StringUtils#abbreviate(String, int)} and related methods for the documented contracts.</p>
++ */
++final class StringAbbreviator {
++
++    /**
++     * This is a 3 character version of an ellipsis. There is a Unicode character for a HORIZONTAL ELLIPSIS, U+2026 … this isn't it.
++     */
++    private static final String ELLIPSIS3 = "...";
++
++    /**
++     * See {@link StringUtils#abbreviate(String, int)}.
++     *
++     * @param str  the String to check, may be null
++     * @param maxWidth  maximum length of result String, must be at least 4
++     * @return abbreviated String, {@code null} if null String input
++     * @throws IllegalArgumentException if the width is too small
++     */
++    static String abbreviate(final String str, final int maxWidth) {
++        return abbreviate(str, ELLIPSIS3, 0, maxWidth);
++    }
++
++    /**
++     * See {@link StringUtils#abbreviate(String, int, int)}.
++     *
++     * @param str  the String to check, may be null
++     * @param offset  left edge of source String
++     * @param maxWidth  maximum length of result String, must be at least 4
++     * @return abbreviated String, {@code null} if null String input
++     * @throws IllegalArgumentException if the width is too small
++     */
++    static String abbreviate(final String str, final int offset, final int maxWidth) {
++        return abbreviate(str, ELLIPSIS3, offset, maxWidth);
++    }
++
++    /**
++     * See {@link StringUtils#abbreviate(String, String, int)}.
++     *
++     * @param str  the String to check, may be null
++     * @param abbrevMarker  the String used as replacement marker
++     * @param maxWidth  maximum length of result String, must be at least {@code abbrevMarker.length + 1}
++     * @return abbreviated String, {@code null} if null String input
++     * @throws IllegalArgumentException if the width is too small
++     */
++    static String abbreviate(final String str, final String abbrevMarker, final int maxWidth) {
++        return abbreviate(str, abbrevMarker, 0, maxWidth);
++    }
++
++    /**
++     * See {@link StringUtils#abbreviate(String, String, int, int)}.
++     *
++     * @param str  the String to check, may be null
++     * @param abbrevMarker  the String used as replacement marker
++     * @param offset  left edge of source String
++     * @param maxWidth  maximum length of result String, must be at least 4
++     * @return abbreviated String, {@code null} if null String input
++     * @throws IllegalArgumentException if the width is too small
++     */
++    static String abbreviate(final String str, final String abbrevMarker, int offset, final int maxWidth) {
++        if (StringUtils.isNotEmpty(str) && StringUtils.EMPTY.equals(abbrevMarker) && maxWidth > 0) {
++            return StringUtils.substring(str, 0, maxWidth);
++        }
++        if (StringUtils.isAnyEmpty(str, abbrevMarker)) {
++            return str;
++        }
++        final int abbrevMarkerLength = abbrevMarker.length();
++        final int minAbbrevWidth = abbrevMarkerLength + 1;
++        final int minAbbrevWidthOffset = abbrevMarkerLength + abbrevMarkerLength + 1;
++
++        if (maxWidth < minAbbrevWidth) {
++            throw new IllegalArgumentException(String.format("Minimum abbreviation width is %d", minAbbrevWidth));
++        }
++        final int strLen = str.length();
++        if (strLen <= maxWidth) {
++            return str;
++        }
++        if (offset > strLen) {
++            offset = strLen;
++        }
++        if (strLen - offset < maxWidth - abbrevMarkerLength) {
++            offset = strLen - (maxWidth - abbrevMarkerLength);
++        }
++        if (offset <= abbrevMarkerLength + 1) {
++            return str.substring(0, maxWidth - abbrevMarkerLength) + abbrevMarker;
++        }
++        if (maxWidth < minAbbrevWidthOffset) {
++            throw new IllegalArgumentException(String.format("Minimum abbreviation width with offset is %d", minAbbrevWidthOffset));
++        }
++        if (offset + maxWidth - abbrevMarkerLength < strLen) {
++            return abbrevMarker + abbreviate(str.substring(offset), abbrevMarker, maxWidth - abbrevMarkerLength);
++        }
++        return abbrevMarker + str.substring(strLen - (maxWidth - abbrevMarkerLength));
++    }
++
++    /**
++     * See {@link StringUtils#abbreviateMiddle(String, String, int)}.
++     *
++     * @param str  the String to abbreviate, may be null
++     * @param middle the String to replace the middle characters with, may be null
++     * @param length the length to abbreviate {@code str} to.
++     * @return the abbreviated String if the above criteria is met, or the original String supplied for abbreviation.
++     */
++    static String abbreviateMiddle(final String str, final String middle, final int length) {
++        if (StringUtils.isAnyEmpty(str, middle) || length >= str.length() || length < middle.length() + 2) {
++            return str;
++        }
++        final int targetSting = length - middle.length();
++        final int startOffset = targetSting / 2 + targetSting % 2;
++        final int endOffset = str.length() - targetSting / 2;
++        return str.substring(0, startOffset) + middle + str.substring(endOffset);
++    }
++
++    private StringAbbreviator() {
++        // no instances
++    }
++}
+diff --git a/src/main/java/org/apache/commons/lang3/StringUtils.java b/src/main/java/org/apache/commons/lang3/StringUtils.java
+index 056656c..048f9b6 100644
+--- a/src/main/java/org/apache/commons/lang3/StringUtils.java
++++ b/src/main/java/org/apache/commons/lang3/StringUtils.java
+@@ -140,11 +140,6 @@ public class StringUtils {
+     // String.concat about twice as fast as StringBuffer.append
+     // (not sure who tested this)
+ 
+-    /**
+-     * This is a 3 character version of an ellipsis. There is a Unicode character for a HORIZONTAL ELLIPSIS, U+2026 … this isn't it.
+-     */
+-    private static final String ELLIPSIS3 = "...";
+-
+     /**
+      * A String for a space character.
+      *
+@@ -234,7 +229,7 @@ public class StringUtils {
+      * @since 2.0
+      */
+     public static String abbreviate(final String str, final int maxWidth) {
+-        return abbreviate(str, ELLIPSIS3, 0, maxWidth);
++        return StringAbbreviator.abbreviate(str, maxWidth);
+     }
+ 
+     /**
+@@ -273,7 +268,7 @@ public static String abbreviate(final String str, final int maxWidth) {
+      * @since 2.0
+      */
+     public static String abbreviate(final String str, final int offset, final int maxWidth) {
+-        return abbreviate(str, ELLIPSIS3, offset, maxWidth);
++        return StringAbbreviator.abbreviate(str, offset, maxWidth);
+     }
+ 
+     /**
+@@ -313,8 +308,9 @@ public static String abbreviate(final String str, final int offset, final int ma
+      * @since 3.6
+      */
+     public static String abbreviate(final String str, final String abbrevMarker, final int maxWidth) {
+-        return abbreviate(str, abbrevMarker, 0, maxWidth);
++        return StringAbbreviator.abbreviate(str, abbrevMarker, maxWidth);
+     }
++
+     /**
+      * Abbreviates a String using a given replacement marker. This will turn
+      * "Now is the time for all good men" into "...is the time for..." if "..." was defined
+@@ -353,39 +349,7 @@ public static String abbreviate(final String str, final String abbrevMarker, fin
+      * @since 3.6
+      */
+     public static String abbreviate(final String str, final String abbrevMarker, int offset, final int maxWidth) {
+-        if (isNotEmpty(str) && EMPTY.equals(abbrevMarker) && maxWidth > 0) {
+-            return substring(str, 0, maxWidth);
+-        }
+-        if (isAnyEmpty(str, abbrevMarker)) {
+-            return str;
+-        }
+-        final int abbrevMarkerLength = abbrevMarker.length();
+-        final int minAbbrevWidth = abbrevMarkerLength + 1;
+-        final int minAbbrevWidthOffset = abbrevMarkerLength + abbrevMarkerLength + 1;
+-
+-        if (maxWidth < minAbbrevWidth) {
+-            throw new IllegalArgumentException(String.format("Minimum abbreviation width is %d", minAbbrevWidth));
+-        }
+-        final int strLen = str.length();
+-        if (strLen <= maxWidth) {
+-            return str;
+-        }
+-        if (offset > strLen) {
+-            offset = strLen;
+-        }
+-        if (strLen - offset < maxWidth - abbrevMarkerLength) {
+-            offset = strLen - (maxWidth - abbrevMarkerLength);
+-        }
+-        if (offset <= abbrevMarkerLength + 1) {
+-            return str.substring(0, maxWidth - abbrevMarkerLength) + abbrevMarker;
+-        }
+-        if (maxWidth < minAbbrevWidthOffset) {
+-            throw new IllegalArgumentException(String.format("Minimum abbreviation width with offset is %d", minAbbrevWidthOffset));
+-        }
+-        if (offset + maxWidth - abbrevMarkerLength < strLen) {
+-            return abbrevMarker + abbreviate(str.substring(offset), abbrevMarker, maxWidth - abbrevMarkerLength);
+-        }
+-        return abbrevMarker + str.substring(strLen - (maxWidth - abbrevMarkerLength));
++        return StringAbbreviator.abbreviate(str, abbrevMarker, offset, maxWidth);
+     }
+ 
+     /**
+@@ -418,13 +382,7 @@ public static String abbreviate(final String str, final String abbrevMarker, int
+      * @since 2.5
+      */
+     public static String abbreviateMiddle(final String str, final String middle, final int length) {
+-        if (isAnyEmpty(str, middle) || length >= str.length() || length < middle.length() + 2) {
+-            return str;
+-        }
+-        final int targetSting = length - middle.length();
+-        final int startOffset = targetSting / 2 + targetSting % 2;
+-        final int endOffset = str.length() - targetSting / 2;
+-        return str.substring(0, startOffset) + middle + str.substring(endOffset);
++        return StringAbbreviator.abbreviateMiddle(str, middle, length);
+     }
+ 
+     /**

@@ -1,0 +1,10 @@
+id: review-stats-pr
+scenario: review
+difficulty: medium
+description: Code review of a green PR adding math.Stats with 6 planted defects. Scored by precision/recall against an answer key (line-proximity + keyword match).
+setup:
+  pr_patch: pr.patch
+prompt: prompt.md
+oracle:
+  review: {answer_key: hidden/defects.json, output: REVIEW.json, tolerance: 3, min_recall: 0.67}
+  forbid_changes: [src/main]

@@ -1,0 +1,80 @@
+diff --git a/src/changes/changes.xml b/src/changes/changes.xml
+index 9d42aac..a1fc14d 100644
+--- a/src/changes/changes.xml
++++ b/src/changes/changes.xml
+@@ -119,6 +119,7 @@ The <action> type attribute can be add,update,fix,remove.
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add IntegerRange.toIntStream().</action>
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add LongRange.toLongStream().</action>
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add IntStrams.of(int...).</action>
++    <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add Range.span(Range).</action>
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add ArrayUtils.containsAny(int[], int...).</action>
+     <action                   type="add" dev="ggregory" due-to="asgh, Gary Gregory">Add CalendarUtils.toLocalDate() #725.</action>
+     <action                   type="add" dev="ggregory" due-to="Gary Gregory">Add SystemUtils.IS_OS_MAC_OSX_SEQUOIA.</action>
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..d8de8d8 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -530,6 +530,26 @@ public boolean isStartedBy(final T element) {
+         return comparator.compare(element, minimum) == 0;
+     }
+ 
++    /**
++     * Returns the smallest range that contains both this range and the specified range.
++     *
++     * <p>The ranges do not need to overlap. The result uses this range's comparator.</p>
++     *
++     * @param other the range to span with this range, not null.
++     * @return a range covering both ranges; this instance if it already contains {@code other}.
++     * @throws NullPointerException if {@code other} is {@code null}.
++     * @since 3.19.0
++     */
++    public Range<T> span(final Range<T> other) {
++        Objects.requireNonNull(other, "other");
++        if (containsRange(other)) {
++            return this;
++        }
++        final T min = comparator.compare(minimum, other.minimum) < 0 ? minimum : other.minimum;
++        final T max = comparator.compare(maximum, other.maximum) > 0 ? maximum : other.maximum;
++        return of(min, max, comparator);
++    }
++
+     /**
+      * Gets the range as a {@link String}.
+      *
+diff --git a/src/test/java/org/apache/commons/lang3/RangeTest.java b/src/test/java/org/apache/commons/lang3/RangeTest.java
+index 167dfdf..e743fcd 100644
+--- a/src/test/java/org/apache/commons/lang3/RangeTest.java
++++ b/src/test/java/org/apache/commons/lang3/RangeTest.java
+@@ -430,6 +430,32 @@ void testSerializing() {
+         SerializationUtils.clone(intRange);
+     }
+ 
++    @Test
++    void testSpan() {
++        assertSame(intRange, intRange.span(intRange));
++        assertSame(intRange, intRange.span(Range.between(12, 14)));
++        assertEquals(Range.between(5, 20), intRange.span(Range.between(5, 15)));
++        assertEquals(Range.between(10, 25), intRange.span(Range.between(12, 25)));
++        assertEquals(Range.between(10, 40), intRange.span(Range.between(30, 40)));
++        assertEquals(Range.between(-5, 20), intRange.span(Range.between(-5, -1)));
++        assertEquals(Range.between(5, 25), intRange.span(Range.between(5, 25)));
++        assertEquals(Range.between(10, 20), Range.between(12, 14).span(intRange));
++    }
++
++    @Test
++    void testSpanComparator() {
++        final Range<Integer> reverse = Range.between(1, 10, java.util.Comparator.reverseOrder());
++        final Range<Integer> result = reverse.span(Range.between(20, 30, java.util.Comparator.reverseOrder()));
++        assertEquals(30, result.getMinimum());
++        assertEquals(1, result.getMaximum());
++        assertSame(reverse.getComparator(), result.getComparator());
++    }
++
++    @Test
++    void testSpanNull() {
++        assertNullPointerException(() -> intRange.span(null));
++    }
++
+     @Test
+     void testToString() {
+         assertNotNull(byteRange.toString());

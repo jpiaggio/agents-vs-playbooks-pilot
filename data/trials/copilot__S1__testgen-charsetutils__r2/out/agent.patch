@@ -1,0 +1,298 @@
+diff --git a/src/test/java/org/apache/commons/lang3/CharSetUtilsTest.java b/src/test/java/org/apache/commons/lang3/CharSetUtilsTest.java
+new file mode 100644
+index 0000000..f1b7118
+--- /dev/null
++++ b/src/test/java/org/apache/commons/lang3/CharSetUtilsTest.java
+@@ -0,0 +1,292 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.commons.lang3;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import org.junit.jupiter.api.Test;
++
++/**
++ * Tests {@link CharSetUtils}.
++ */
++@SuppressWarnings("deprecation") // CharSetUtils constructor is deprecated
++class CharSetUtilsTest extends AbstractLangTest {
++
++    private static final String[] NULL_SET = null;
++
++    @Test
++    void testConstructor() {
++        assertNotNull(new CharSetUtils());
++    }
++
++    @Test
++    void testContainsAny() {
++        assertFalse(CharSetUtils.containsAny(null, (String[]) null));
++        assertFalse(CharSetUtils.containsAny(null, "a-z"));
++        assertFalse(CharSetUtils.containsAny("", "a-z"));
++        assertFalse(CharSetUtils.containsAny("hello", NULL_SET));
++        assertFalse(CharSetUtils.containsAny("hello"));
++        assertFalse(CharSetUtils.containsAny("hello", ""));
++        assertFalse(CharSetUtils.containsAny("hello", "", null, ""));
++        assertTrue(CharSetUtils.containsAny("hello", "k-p"));
++        assertFalse(CharSetUtils.containsAny("hello", "a-d"));
++    }
++
++    @Test
++    void testContainsAnyBoundaries() {
++        assertTrue(CharSetUtils.containsAny("hello", "h"));
++        assertTrue(CharSetUtils.containsAny("hello", "o"));
++        assertTrue(CharSetUtils.containsAny("h", "h"));
++        assertFalse(CharSetUtils.containsAny("hello", "i"));
++        assertTrue(CharSetUtils.containsAny("hello", "h-h"));
++        assertTrue(CharSetUtils.containsAny("hello", "e-h"));
++        assertTrue(CharSetUtils.containsAny("hello", "o-z"));
++        assertFalse(CharSetUtils.containsAny("hello", "p-z"));
++        assertFalse(CharSetUtils.containsAny("hello", "a-d"));
++        assertFalse(CharSetUtils.containsAny("hello", "A-Z"));
++    }
++
++    @Test
++    void testContainsAnyMultipleSets() {
++        assertTrue(CharSetUtils.containsAny("hello", "a-d", "o"));
++        assertTrue(CharSetUtils.containsAny("hello", "", "e"));
++        assertTrue(CharSetUtils.containsAny("hello", null, "e"));
++        assertFalse(CharSetUtils.containsAny("hello", "a-d", "x-z"));
++    }
++
++    @Test
++    void testContainsAnyNegation() {
++        assertTrue(CharSetUtils.containsAny("hello", "^h"));
++        assertFalse(CharSetUtils.containsAny("hhh", "^h"));
++        assertTrue(CharSetUtils.containsAny("hello", "^a-z", "e"));
++        assertFalse(CharSetUtils.containsAny("hello", "^a-z"));
++        assertTrue(CharSetUtils.containsAny("hello1", "^a-z"));
++        assertTrue(CharSetUtils.containsAny("a^b", "^"));
++    }
++
++    @Test
++    void testCount() {
++        assertEquals(0, CharSetUtils.count(null, (String[]) null));
++        assertEquals(0, CharSetUtils.count(null, "k-p"));
++        assertEquals(0, CharSetUtils.count("", "k-p"));
++        assertEquals(0, CharSetUtils.count("hello", NULL_SET));
++        assertEquals(0, CharSetUtils.count("hello"));
++        assertEquals(0, CharSetUtils.count("hello", ""));
++        assertEquals(0, CharSetUtils.count("hello", "", null));
++        assertEquals(3, CharSetUtils.count("hello", "k-p"));
++        assertEquals(1, CharSetUtils.count("hello", "a-e"));
++    }
++
++    @Test
++    void testCountBoundaries() {
++        assertEquals(0, CharSetUtils.count("hello", "x"));
++        assertEquals(1, CharSetUtils.count("hello", "h"));
++        assertEquals(1, CharSetUtils.count("hello", "o"));
++        assertEquals(2, CharSetUtils.count("hello", "l"));
++        assertEquals(1, CharSetUtils.count("h", "h"));
++        assertEquals(5, CharSetUtils.count("hello", "a-z"));
++        assertEquals(0, CharSetUtils.count("hello", "A-Z"));
++        assertEquals(3, CharSetUtils.count("aaa", "a"));
++    }
++
++    @Test
++    void testCountMultipleSets() {
++        assertEquals(3, CharSetUtils.count("hello", "h", "l"));
++        assertEquals(3, CharSetUtils.count("hello", "h", "", "l"));
++        assertEquals(2, CharSetUtils.count("hello", "l", "l"));
++        assertEquals(4, CharSetUtils.count("hello", "a-e", "l-p"));
++    }
++
++    @Test
++    void testCountNegation() {
++        assertEquals(2, CharSetUtils.count("hello", "^l-p"));
++        assertEquals(3, CharSetUtils.count("hello", "^a-k"));
++        assertEquals(4, CharSetUtils.count("hello", "^h"));
++        assertEquals(0, CharSetUtils.count("hello", "^a-z"));
++        assertEquals(5, CharSetUtils.count("hello", "^x"));
++        assertEquals(1, CharSetUtils.count("a^b", "^"));
++    }
++
++    @Test
++    void testDelete() {
++        assertNull(CharSetUtils.delete(null, (String[]) null));
++        assertNull(CharSetUtils.delete(null, "a-e"));
++        assertEquals("", CharSetUtils.delete("", "a-e"));
++        assertEquals("hello", CharSetUtils.delete("hello", NULL_SET));
++        assertEquals("hello", CharSetUtils.delete("hello"));
++        assertEquals("hello", CharSetUtils.delete("hello", ""));
++        assertEquals("hello", CharSetUtils.delete("hello", "", null));
++        assertEquals("eo", CharSetUtils.delete("hello", "hl"));
++        assertEquals("ho", CharSetUtils.delete("hello", "le"));
++        assertEquals("", CharSetUtils.delete("hello", "a-z"));
++        assertEquals("hello", CharSetUtils.delete("hello", "A-Z"));
++    }
++
++    @Test
++    void testDeleteReturnsSameInstanceWhenNothingToDo() {
++        final String str = "hello";
++        assertSame(str, CharSetUtils.delete(str, NULL_SET));
++        assertSame(str, CharSetUtils.delete(str, ""));
++    }
++
++    @Test
++    void testDeleteBoundaries() {
++        assertEquals("ello", CharSetUtils.delete("hello", "h"));
++        assertEquals("hell", CharSetUtils.delete("hello", "o"));
++        assertEquals("heo", CharSetUtils.delete("hello", "l"));
++        assertEquals("", CharSetUtils.delete("h", "h"));
++        assertEquals("h", CharSetUtils.delete("h", "x"));
++        assertEquals("hllo", CharSetUtils.delete("hello", "a-e"));
++        assertEquals("heoo", CharSetUtils.delete("helloo", "l"));
++    }
++
++    @Test
++    void testDeleteMultipleSets() {
++        assertEquals("eo", CharSetUtils.delete("hello", "h", "l"));
++        assertEquals("o", CharSetUtils.delete("hello", "a-f", "h-m"));
++        assertEquals("eo", CharSetUtils.delete("hello", "h", "", "l"));
++    }
++
++    @Test
++    void testDeleteNegation() {
++        assertEquals("h", CharSetUtils.delete("hello", "^h"));
++        assertEquals("ll", CharSetUtils.delete("hello", "^l"));
++        assertEquals("hello", CharSetUtils.delete("hello", "^a-z"));
++        assertEquals("", CharSetUtils.delete("hello", "^x"));
++        assertEquals("ab", CharSetUtils.delete("a^b", "^"));
++    }
++
++    @Test
++    void testKeep() {
++        assertNull(CharSetUtils.keep(null, (String[]) null));
++        assertNull(CharSetUtils.keep(null, "a-e"));
++        assertEquals("", CharSetUtils.keep("", "a-e"));
++        assertEquals("", CharSetUtils.keep("", NULL_SET));
++        assertEquals("", CharSetUtils.keep("hello", NULL_SET));
++        assertEquals("", CharSetUtils.keep("hello"));
++        assertEquals("", CharSetUtils.keep("hello", ""));
++        assertEquals("", CharSetUtils.keep("hello", "", null));
++        assertEquals("hll", CharSetUtils.keep("hello", "hl"));
++        assertEquals("ell", CharSetUtils.keep("hello", "le"));
++        assertEquals("hello", CharSetUtils.keep("hello", "a-z"));
++        assertEquals("", CharSetUtils.keep("hello", "A-Z"));
++    }
++
++    @Test
++    void testKeepBoundaries() {
++        assertEquals("h", CharSetUtils.keep("hello", "h"));
++        assertEquals("o", CharSetUtils.keep("hello", "o"));
++        assertEquals("ll", CharSetUtils.keep("hello", "l"));
++        assertEquals("h", CharSetUtils.keep("h", "h"));
++        assertEquals("", CharSetUtils.keep("h", "x"));
++        assertEquals("e", CharSetUtils.keep("hello", "a-e"));
++        assertEquals("lloo", CharSetUtils.keep("helloo", "l-p"));
++    }
++
++    @Test
++    void testKeepMultipleSets() {
++        assertEquals("hll", CharSetUtils.keep("hello", "h", "l"));
++        assertEquals("hell", CharSetUtils.keep("hello", "a-f", "h-m"));
++        assertEquals("hll", CharSetUtils.keep("hello", "h", "", "l"));
++    }
++
++    @Test
++    void testKeepNegation() {
++        assertEquals("ello", CharSetUtils.keep("hello", "^h"));
++        assertEquals("heo", CharSetUtils.keep("hello", "^l"));
++        assertEquals("", CharSetUtils.keep("hello", "^a-z"));
++        assertEquals("hello", CharSetUtils.keep("hello", "^x"));
++        assertEquals("hello", CharSetUtils.keep("hello1", "^0-9"));
++        assertEquals("^", CharSetUtils.keep("a^b", "^"));
++    }
++
++    @Test
++    void testKeepAndDeleteAreComplementary() {
++        final String str = "hello world, 123";
++        final String set = "a-m";
++        assertEquals(str.length(), CharSetUtils.keep(str, set).length() + CharSetUtils.delete(str, set).length());
++        assertEquals(CharSetUtils.count(str, set), CharSetUtils.keep(str, set).length());
++        assertEquals(CharSetUtils.keep(str, "^a-m"), CharSetUtils.delete(str, set));
++    }
++
++    @Test
++    void testSqueeze() {
++        assertNull(CharSetUtils.squeeze(null, (String[]) null));
++        assertNull(CharSetUtils.squeeze(null, "k-p"));
++        assertEquals("", CharSetUtils.squeeze("", "k-p"));
++        assertEquals("hello", CharSetUtils.squeeze("hello", NULL_SET));
++        assertEquals("hello", CharSetUtils.squeeze("hello"));
++        assertEquals("hello", CharSetUtils.squeeze("hello", ""));
++        assertEquals("hello", CharSetUtils.squeeze("hello", "", null));
++        assertEquals("helo", CharSetUtils.squeeze("hello", "k-p"));
++        assertEquals("hello", CharSetUtils.squeeze("hello", "a-e"));
++    }
++
++    @Test
++    void testSqueezeReturnsSameInstanceWhenNothingToDo() {
++        final String str = "hello";
++        assertSame(str, CharSetUtils.squeeze(str, NULL_SET));
++        assertSame(str, CharSetUtils.squeeze(str, ""));
++    }
++
++    @Test
++    void testSqueezeBoundaries() {
++        assertEquals("a", CharSetUtils.squeeze("a", "a"));
++        assertEquals("a", CharSetUtils.squeeze("aa", "a"));
++        assertEquals("a", CharSetUtils.squeeze("aaaa", "a"));
++        assertEquals("ab", CharSetUtils.squeeze("aab", "a"));
++        assertEquals("ab", CharSetUtils.squeeze("abb", "b"));
++        assertEquals("abb", CharSetUtils.squeeze("abb", "a"));
++        assertEquals("aabb", CharSetUtils.squeeze("aabb", "c"));
++        assertEquals("abab", CharSetUtils.squeeze("abab", "ab"));
++        assertEquals("ab", CharSetUtils.squeeze("aabb", "ab"));
++        assertEquals("abcabc", CharSetUtils.squeeze("aabbccaabbcc", "a-c"));
++        assertEquals("helo", CharSetUtils.squeeze("helloo", "k-p"));
++        assertEquals("helloo", CharSetUtils.squeeze("helloo", "a-e"));
++    }
++
++    @Test
++    void testSqueezeMultipleSets() {
++        assertEquals("abcc", CharSetUtils.squeeze("aabbcc", "a", "b"));
++        assertEquals("abc", CharSetUtils.squeeze("aabbcc", "a-b", "c"));
++        assertEquals("abcc", CharSetUtils.squeeze("aabbcc", "a", "", "b"));
++    }
++
++    @Test
++    void testSqueezeNegation() {
++        assertEquals("aabc", CharSetUtils.squeeze("aabbcc", "^a"));
++        assertEquals("aabbcc", CharSetUtils.squeeze("aabbcc", "^a-c"));
++        assertEquals("abc", CharSetUtils.squeeze("aabbcc", "^x"));
++    }
++
++    @Test
++    void testSqueezeIsCaseSensitive() {
++        assertEquals("aAa", CharSetUtils.squeeze("aAaa", "a"));
++        assertEquals("aAaa", CharSetUtils.squeeze("aAaa", "A"));
++    }
++
++    @Test
++    void testSqueezeWithRepeatsOfDifferentCharsKeepsOrder() {
++        assertEquals("a b", CharSetUtils.squeeze("a  b", " "));
++        assertEquals("abc", CharSetUtils.squeeze("aaabbbccc", "a-c"));
++    }
++}

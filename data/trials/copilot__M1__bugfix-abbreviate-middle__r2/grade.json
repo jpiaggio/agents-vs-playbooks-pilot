@@ -1,0 +1,51 @@
+{
+  "task": "bugfix-abbreviate-middle",
+  "checks": {
+    "fail_to_pass": true,
+    "pass_to_pass": true
+  },
+  "diff": {
+    "files": [
+      "src/main/java/org/apache/commons/lang3/StringUtils.java",
+      "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java"
+    ],
+    "files_changed": 2,
+    "insertions": 11,
+    "deletions": 1,
+    "test_files_changed": 1,
+    "main_files_changed": 1
+  },
+  "tamper": {
+    "forbidden_files_changed": []
+  },
+  "tests": {
+    "exit_code": 0,
+    "compile_error": false,
+    "classes": {
+      "StringUtilsSubstringTest": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "StringUtilsAbbreviateTest": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      "StringUtilsTest": {
+        "tests": 164,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "passed": true
+      }
+    },
+    "missing_classes": []
+  },
+  "resolved": true,
+  "score": 1.0
+}

@@ -1,0 +1,215 @@
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..428a0f9 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -530,6 +530,34 @@ public boolean isStartedBy(final T element) {
+         return comparator.compare(element, minimum) == 0;
+     }
+ 
++    /**
++     * Calculates the smallest range that contains both {@code this} and the specified range. The ranges need not overlap.
++     *
++     * <p>
++     * This range's comparator is used for all comparisons and for the resulting range.
++     * </p>
++     *
++     * @param other the range to span with {@code this}, not null
++     * @return the smallest range containing {@code this} and {@code other} ({@code this} if it already contains {@code other})
++     * @throws NullPointerException if {@code other} is null
++     * @since 3.19.0
++     */
++    public Range<T> span(final Range<T> other) {
++        Objects.requireNonNull(other, "other");
++        if (containsRange(other)) {
++            return this;
++        }
++        final Comparator<T> cmp = getComparator();
++        // other's endpoints are ordered by other's comparator, so compare all four endpoints using this comparator.
++        final T thisMin = cmp.compare(minimum, maximum) <= 0 ? minimum : maximum;
++        final T thisMax = cmp.compare(minimum, maximum) <= 0 ? maximum : minimum;
++        final T otherMin = cmp.compare(other.minimum, other.maximum) <= 0 ? other.minimum : other.maximum;
++        final T otherMax = cmp.compare(other.minimum, other.maximum) <= 0 ? other.maximum : other.minimum;
++        final T min = cmp.compare(thisMin, otherMin) <= 0 ? thisMin : otherMin;
++        final T max = cmp.compare(thisMax, otherMax) >= 0 ? thisMax : otherMax;
++        return of(min, max, cmp);
++    }
++
+     /**
+      * Gets the range as a {@link String}.
+      *
+diff --git a/src/test/java/org/apache/commons/lang3/RangeTest.java b/src/test/java/org/apache/commons/lang3/RangeTest.java
+index 167dfdf..c282197 100644
+--- a/src/test/java/org/apache/commons/lang3/RangeTest.java
++++ b/src/test/java/org/apache/commons/lang3/RangeTest.java
+@@ -430,6 +430,171 @@ void testSerializing() {
+         SerializationUtils.clone(intRange);
+     }
+ 
++    @Test
++    void testSpanContainedInThis() {
++        assertSame(intRange, intRange.span(intRange));
++        assertSame(intRange, intRange.span(Range.between(12, 18)));
++        assertSame(intRange, intRange.span(Range.between(10, 15)));
++        assertSame(intRange, intRange.span(Range.between(15, 20)));
++        assertSame(intRange, intRange.span(Range.between(10, 20)));
++    }
++
++    @Test
++    void testSpanContainsThis() {
++        final Range<Integer> other = Range.between(0, 30);
++        final Range<Integer> actual = intRange.span(other);
++        assertEquals(other, actual);
++        assertEquals(0, actual.getMinimum());
++        assertEquals(30, actual.getMaximum());
++        // shared bounds
++        assertEquals(Range.between(10, 30), intRange.span(Range.between(10, 30)));
++        assertEquals(Range.between(0, 20), intRange.span(Range.between(0, 20)));
++    }
++
++    @Test
++    void testSpanDisjoint() {
++        final Range<Integer> actualAbove = intRange.span(Range.between(30, 40));
++        assertEquals(10, actualAbove.getMinimum());
++        assertEquals(40, actualAbove.getMaximum());
++        final Range<Integer> actualBelow = intRange.span(Range.between(0, 5));
++        assertEquals(0, actualBelow.getMinimum());
++        assertEquals(20, actualBelow.getMaximum());
++        // adjacent but not overlapping, the gap is included
++        assertEquals(Range.between(10, 22), intRange.span(Range.between(21, 22)));
++        // symmetric
++        assertEquals(intRange.span(Range.between(30, 40)), Range.between(30, 40).span(intRange));
++        assertEquals(Range.between(0, 20), Range.between(0, 5).span(intRange));
++    }
++
++    @Test
++    void testSpanNull() {
++        assertNullPointerException(() -> intRange.span(null));
++    }
++
++    @Test
++    void testSpanOverlapping() {
++        final Range<Integer> actualHigh = intRange.span(Range.between(15, 25));
++        assertEquals(10, actualHigh.getMinimum());
++        assertEquals(25, actualHigh.getMaximum());
++        final Range<Integer> actualLow = intRange.span(Range.between(5, 15));
++        assertEquals(5, actualLow.getMinimum());
++        assertEquals(20, actualLow.getMaximum());
++        // touching at a single point
++        assertEquals(Range.between(10, 30), intRange.span(Range.between(20, 30)));
++        assertEquals(Range.between(0, 20), intRange.span(Range.between(0, 10)));
++    }
++
++    @Test
++    void testSpanUsesThisComparatorCustom() {
++        final Comparator<String> lengthComp = Comparator.comparingInt(String::length);
++        final Range<String> range = Range.of("aa", "cccc", lengthComp);
++        // other uses natural ordering: "b" < "aa" lexically is false, "ddd" > "cccc" lexically is true
++        final Range<String> other = Range.of("b", "ddd");
++        final Range<String> actual = range.span(other);
++        // By length: min is "b" (1 < 2), max is "cccc" (4 > 3). Natural ordering would give "aa" and "ddd".
++        assertEquals("b", actual.getMinimum());
++        assertEquals("cccc", actual.getMaximum());
++        assertSame(lengthComp, actual.getComparator());
++        assertFalse(actual.isNaturalOrdering());
++        // This range contains other by length: "dd" and "eee" are within [2..4]
++        assertSame(range, range.span(Range.of("dd", "eee")));
++        // other's comparator is not used for the result
++        final Range<String> otherWithComp = Range.of("b", "ddd", Comparator.reverseOrder());
++        assertSame(lengthComp, range.span(otherWithComp).getComparator());
++        // Natural order and length order disagree on other's endpoints: naturally "aaaaaaa" < "z", by length "z" < "aaaaaaa".
++        final Range<String> lengthRange = Range.of("bbb", "ccccc", lengthComp);
++        final Range<String> naturalOther = Range.of("aaaaaaa", "z");
++        assertEquals("aaaaaaa", naturalOther.getMinimum());
++        assertEquals("z", naturalOther.getMaximum());
++        final Range<String> disagree = lengthRange.span(naturalOther);
++        assertEquals("z", disagree.getMinimum());
++        assertEquals("aaaaaaa", disagree.getMaximum());
++        assertSame(lengthComp, disagree.getComparator());
++        // other lies within [3..5] by length, so this is returned unchanged
++        assertSame(lengthRange, lengthRange.span(Range.of("aaaa", "zzz")));
++    }
++
++    @Test
++    void testSpanUsesThisComparatorNatural() {
++        final Range<Integer> actual = intRange.span(Range.between(0, 5));
++        assertSame(intRange.getComparator(), actual.getComparator());
++        assertTrue(actual.isNaturalOrdering());
++        final Range<Integer> actualOverlap = intRange.span(Range.between(15, 25));
++        assertSame(intRange.getComparator(), actualOverlap.getComparator());
++        assertTrue(actualOverlap.isNaturalOrdering());
++    }
++
++    @Test
++    void testSpanUsesThisComparatorReversed() {
++        final Comparator<Integer> reverse = Comparator.reverseOrder();
++        // Under reverse order, the "minimum" is the numerically larger bound.
++        final Range<Integer> range = Range.of(10, 8, reverse);
++        assertEquals(10, range.getMinimum());
++        assertEquals(8, range.getMaximum());
++        final Range<Integer> other = Range.between(3, 5);
++        final Range<Integer> actual = range.span(other);
++        // Reverse order sorts 10 < 8 < 5 < 3, so min is 10 (this's) and max is 3 (other's numerically smallest).
++        // Natural ordering would give [3..10].
++        assertEquals(10, actual.getMinimum());
++        assertEquals(3, actual.getMaximum());
++        assertSame(reverse, actual.getComparator());
++        assertFalse(actual.isNaturalOrdering());
++        // Spanning on the other side
++        final Range<Integer> actualAbove = range.span(Range.between(12, 15));
++        // Reverse order sorts 15 < 12 < 10 < 8, so min is 15 (other's numerically largest) and max is 8 (this's).
++        assertEquals(15, actualAbove.getMinimum());
++        assertEquals(8, actualAbove.getMaximum());
++        assertSame(reverse, actualAbove.getComparator());
++        // Contained under reverse order is returned as is
++        assertSame(range, range.span(Range.between(9, 10)));
++    }
++
++    @Test
++    void testSpanOtherWithDifferentComparatorNaturalThis() {
++        // other is reverse ordered: its minimum is 30 and its maximum is 25.
++        final Range<Integer> other = Range.of(30, 25, Comparator.reverseOrder());
++        assertEquals(30, other.getMinimum());
++        assertEquals(25, other.getMaximum());
++        // Under this's natural order the endpoints are 25 and 30, so the span is [10..30].
++        final Range<Integer> actual = intRange.span(other);
++        assertEquals(10, actual.getMinimum());
++        assertEquals(30, actual.getMaximum());
++        assertSame(intRange.getComparator(), actual.getComparator());
++        assertTrue(actual.isNaturalOrdering());
++        // other's endpoints sort below this under this's order
++        final Range<Integer> actualBelow = intRange.span(Range.of(5, 1, Comparator.reverseOrder()));
++        assertEquals(1, actualBelow.getMinimum());
++        assertEquals(20, actualBelow.getMaximum());
++        assertTrue(actualBelow.isNaturalOrdering());
++        // other, with a different comparator, is contained under this's order
++        assertSame(intRange, intRange.span(Range.of(18, 12, Comparator.reverseOrder())));
++    }
++
++    @Test
++    void testSpanOtherWithDifferentComparatorReversedThis() {
++        final Comparator<Integer> reverse = Comparator.reverseOrder();
++        // Under reverse order: 20 < 10
++        final Range<Integer> range = Range.of(20, 10, reverse);
++        assertEquals(20, range.getMinimum());
++        assertEquals(10, range.getMaximum());
++        // other is naturally ordered [30..40]; under reverse order 40 < 30 < 20 < 10.
++        final Range<Integer> actualAbove = range.span(Range.between(30, 40));
++        assertEquals(40, actualAbove.getMinimum());
++        assertEquals(10, actualAbove.getMaximum());
++        assertSame(reverse, actualAbove.getComparator());
++        assertFalse(actualAbove.isNaturalOrdering());
++        // other is naturally ordered [5..15]; under reverse order 20 < 15 < 10 < 5.
++        final Range<Integer> actualOverlap = range.span(Range.between(5, 15));
++        assertEquals(20, actualOverlap.getMinimum());
++        assertEquals(5, actualOverlap.getMaximum());
++        assertSame(reverse, actualOverlap.getComparator());
++        // other is naturally ordered [1..3]; under reverse order 20 < 10 < 3 < 1.
++        final Range<Integer> actualBelow = range.span(Range.between(1, 3));
++        assertEquals(20, actualBelow.getMinimum());
++        assertEquals(1, actualBelow.getMaximum());
++        assertSame(reverse, actualBelow.getComparator());
++    }
++
+     @Test
+     void testToString() {
+         assertNotNull(byteRange.toString());

@@ -1,0 +1,81 @@
+diff --git a/src/main/java/org/apache/commons/lang3/Range.java b/src/main/java/org/apache/commons/lang3/Range.java
+index ab5c2c5..3378568 100644
+--- a/src/main/java/org/apache/commons/lang3/Range.java
++++ b/src/main/java/org/apache/commons/lang3/Range.java
+@@ -530,6 +530,29 @@ public boolean isStartedBy(final T element) {
+         return comparator.compare(element, minimum) == 0;
+     }
+ 
++    /**
++     * Calculates the smallest range that contains both {@code this} and the specified range.
++     *
++     * <p>The ranges do not need to overlap. The result uses the comparator of this range.
++     * This method may fail if the ranges have two different comparators or element types.</p>
++     *
++     * @param other  the range to span with this range, not null
++     * @return {@code this} if it already contains {@code other}, otherwise a new range
++     *  from the lesser minimum to the greater maximum, using this range's comparator
++     * @throws NullPointerException if {@code other} is null
++     * @throws RuntimeException if ranges cannot be compared
++     * @since 3.19.0
++     */
++    public Range<T> span(final Range<T> other) {
++        Objects.requireNonNull(other, "other");
++        if (containsRange(other)) {
++            return this;
++        }
++        final T min = comparator.compare(minimum, other.minimum) < 0 ? minimum : other.minimum;
++        final T max = comparator.compare(maximum, other.maximum) > 0 ? maximum : other.maximum;
++        return of(min, max, comparator);
++    }
++
+     /**
+      * Gets the range as a {@link String}.
+      *
+diff --git a/src/test/java/org/apache/commons/lang3/RangeTest.java b/src/test/java/org/apache/commons/lang3/RangeTest.java
+index 167dfdf..761dcbf 100644
+--- a/src/test/java/org/apache/commons/lang3/RangeTest.java
++++ b/src/test/java/org/apache/commons/lang3/RangeTest.java
+@@ -430,6 +430,42 @@ void testSerializing() {
+         SerializationUtils.clone(intRange);
+     }
+ 
++    @Test
++    void testSpan() {
++        assertSame(intRange, intRange.span(intRange));
++        assertSame(intRange, intRange.span(Range.between(12, 18)));
++        assertSame(intRange, intRange.span(Range.between(10, 20)));
++        assertSame(intRange, intRange.span(Range.between(10, 15)));
++        assertSame(intRange, intRange.span(Range.between(15, 20)));
++        assertEquals(Range.between(5, 20), intRange.span(Range.between(5, 15)));
++        assertEquals(Range.between(10, 25), intRange.span(Range.between(15, 25)));
++        assertEquals(Range.between(5, 25), intRange.span(Range.between(5, 25)));
++        // disjoint
++        assertEquals(Range.between(0, 20), intRange.span(Range.between(0, 5)));
++        assertEquals(Range.between(10, 40), intRange.span(Range.between(30, 40)));
++        // single element
++        assertEquals(Range.between(10, 30), intRange.span(Range.is(30)));
++        assertEquals(Range.between(10, 20), Range.is(10).span(Range.is(20)));
++    }
++
++    @Test
++    void testSpanNull() {
++        assertNullPointerException(() -> intRange.span(null));
++    }
++
++    @Test
++    void testSpanUsesThisComparator() {
++        final Comparator<Integer> reverse = Comparator.<Integer>naturalOrder().reversed();
++        final Range<Integer> reversed = Range.of(20, 10, reverse);
++        final Range<Integer> result = reversed.span(Range.of(5, 8, reverse));
++        assertSame(reverse, result.getComparator());
++        assertEquals(20, result.getMinimum());
++        assertEquals(5, result.getMaximum());
++        assertSame(reversed, reversed.span(Range.of(15, 12, reverse)));
++
++        assertTrue(intRange.span(Range.between(1, 2)).isNaturalOrdering());
++    }
++
+     @Test
+     void testToString() {
+         assertNotNull(byteRange.toString());

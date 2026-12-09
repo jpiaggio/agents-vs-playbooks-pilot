@@ -1,0 +1,11 @@
+{
+  "file": "src/main/java/org/apache/commons/lang3/math/Stats.java",
+  "defects": [
+    {"id": "D1", "lines": [37, 40], "severity": "major", "keywords": ["overflow", "long", "int sum"], "summary": "mean() accumulates in int and overflows for large inputs"},
+    {"id": "D2", "lines": [54, 54], "severity": "major", "keywords": ["mutat", "modif", "in place", "in-place", "side effect", "caller", "clone", "copy"], "summary": "median() sorts the caller's array although the Javadoc says it is not modified"},
+    {"id": "D3", "lines": [55, 55], "severity": "major", "keywords": ["even", "average", "two middle"], "summary": "median() does not average the two middle values for even-length input"},
+    {"id": "D4", "lines": [71, 71], "severity": "major", "keywords": ["n - 1", "n-1", "sample", "population", "bessel", "length - 1"], "summary": "variance() divides by n-1 but is documented as population variance (n); also divides by zero for one element"},
+    {"id": "D5", "lines": [86, 87], "severity": "critical", "keywords": ["off-by-one", "off by one", "index", "rank - 1", "rank-1", "out of bounds", "ArrayIndexOutOfBounds", "p = 100", "p=100", "100"], "summary": "percentile() uses rank as a 0-based index: off by one and ArrayIndexOutOfBoundsException at p=100"},
+    {"id": "D6", "lines": [83, 86], "severity": "minor", "keywords": ["validat", "range", "negative", "p <", "p >", "out of range"], "summary": "percentile() never validates p in [0,100] although the Javadoc promises IllegalArgumentException"}
+  ]
+}
